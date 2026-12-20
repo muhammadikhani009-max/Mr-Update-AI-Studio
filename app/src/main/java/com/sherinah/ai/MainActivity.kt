@@ -1961,25 +1961,7 @@ private fun transcribeVoiceNoteAudio(pcmAudio: ByteArray) {
         }
     }
 
-    private fun extractPartialSpeechText(result: String?): String {
-        if (result.isNullOrBlank()) return ""
-
-        return try {
-            JSONObject(result).optString("partial", "").trim()
-        } catch (_: Exception) {
-            ""
-        }
-    }
-
-    private fun extractFinalSpeechText(result: String?): String {
-        if (result.isNullOrBlank()) return ""
-
-        return try {
-            JSONObject(result).optString("text", "").trim()
-        } catch (_: Exception) {
-            ""
-        }
-    }
+    
     private fun createVoiceWav(pcmAudio: ByteArray): ByteArray {
     val output = ByteArrayOutputStream()
 
@@ -2226,12 +2208,6 @@ private fun stopAudioCapture() {
     } catch (_: Exception) {}
 
     audioRecord = null
-
-    try {
-        voskRecognizer?.close()
-    } catch (_: Exception) {}
-
-    voskRecognizer = null
 }
 
     private fun stopVoiceSession() {
