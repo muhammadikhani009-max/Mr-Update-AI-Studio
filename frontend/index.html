@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111827">
+    <title>Mr.Update AI Studio</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <h2>Mr.Update</h2>
+            <span>AI STUDIO</span>
+        </div>
+
+        <nav>
+            <button class="nav-btn active" data-page="chat">💬 AI Chat</button>
+            <button class="nav-btn" data-page="image">🖼️ AI Image</button>
+            <button class="nav-btn" data-page="video">🎬 AI Video</button>
+            <button class="nav-btn" data-page="image-video">🎞️ Image to Video</button>
+            <button class="nav-btn" data-page="scripts">✍️ Script Generator</button>
+            <button class="nav-btn" data-page="upload">📤 Upload</button>
+            <button class="nav-btn" data-page="history">📁 History</button>
+            <button class="nav-btn" data-page="settings">⚙️ Settings</button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <span>Powered by Mr.Update UG</span>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <button id="menuToggle" aria-label="Toggle sidebar">☰</button>
+            <h3 id="pageTitle">AI Chat</h3>
+            <span class="status">AI STUDIO</span>
+        </header>
+
+        <section id="chat" class="page active">
+            <h1>Chat with Ms.Update</h1>
+            <p>Your intelligent AI assistant.</p>
+            <div id="chatMessages" class="workspace"></div>
+            <div class="input-area">
+                <textarea id="chatPrompt" placeholder="Ask Ms.Update anything..."></textarea>
+                <button id="sendChat">Send</button>
+            </div>
+        </section>
+
+        <section id="image" class="page">
+            <h1>AI Image Generator</h1>
+            <p>Create images from your imagination.</p>
+            <textarea id="imagePrompt" placeholder="Describe the image you want..."></textarea>
+            <button id="generateImage">Generate Image</button>
+            <div id="imageResult" class="workspace"></div>
+        </section>
+
+        <section id="video" class="page">
+            <h1>AI Video Generator</h1>
+            <p>Turn your ideas into videos.</p>
+            <textarea id="videoPrompt" placeholder="Describe the video you want..."></textarea>
+            <button id="generateVideo">Generate Video</button>
+            <div id="videoResult" class="workspace"></div>
+        </section>
+
+        <section id="image-video" class="page">
+            <h1>Image to Video</h1>
+            <p>Animate your images with AI.</p>
+            <input type="file" id="animationImage" accept="image/*">
+            <textarea id="animationPrompt" placeholder="Describe the movement..."></textarea>
+            <button id="animateImage">Animate Image</button>
+            <div id="animationResult" class="workspace"></div>
+        </section>
+
+        <section id="scripts" class="page">
+            <h1>Script Generator</h1>
+            <p>Create scripts for YouTube, TikTok and more.</p>
+            <textarea id="scriptPrompt" placeholder="What should the script be about?"></textarea>
+            <button id="generateScript">Generate Script</button>
+            <div id="scriptResult" class="workspace"></div>
+        </section>
+
+        <section id="upload" class="page">
+            <h1>Upload Files</h1>
+            <p>Choose files to use in your AI creations.</p>
+            <input type="file" id="fileUpload" accept="image/*,video/*,.pdf,.txt">
+            <div id="uploadResult" class="workspace"></div>
+        </section>
+
+        <section id="history" class="page">
+            <h1>Creation History</h1>
+            <p>Your previous AI creations will appear here.</p>
+            <div id="historyList" class="workspace"></div>
+        </section>
+
+        <section id="settings" class="page">
+            <h1>Studio Settings</h1>
+            <p>Configure your creative workspace.</p>
+            <label for="themeSelect">Appearance</label>
+            <select id="themeSelect">
+                <option value="dark">Dark</option>
+                <option value="light">Light</option>
+            </select>
+        </section>
+    </main>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
