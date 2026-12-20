@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "134665588887",
+    "project_id": "mr-update-assistant-ai",
+    "storage_bucket": "mr-update-assistant-ai.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:134665588887:android:cb3762c0b82ff6bb3ad9d2",
+        "android_client_info": {
+          "package_name": "com.sherinah.ai"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCbuDo-wrmTWZuxJHBarqVCeIgEDHGBDg4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
