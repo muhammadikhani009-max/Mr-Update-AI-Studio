@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Video & Image Generator</title>
+    <script src="https://js.puter.com/v2/"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f0f23, #1a1a40);
+            color: white;
+            font-family: 'Arial', sans-serif;
+            text-align: center;
+            padding: 40px 20px;
+            transition: background 0.5s, color 0.5s;
+        }
+
+        .light-mode {
+            background: linear-gradient(135deg, #ffffff, #e6e6ff);
+            color: #111;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 0 auto;
+            background: rgba(25, 25, 60, 0.6);
+            padding: 35px;
+            border-radius: 20px;
+            border: 1px solid #4444ff;
+            box-shadow: 0 0 25px rgba(68, 68, 255, 0.3);
+            transition: background 0.5s;
+        }
+
+        .light-mode .container {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid #9999ff;
+        }
+
+        h1 {
+            font-size: 34px;
+            margin-bottom: 10px;
+            color: #ff66aa;
+        }
+
+        .subtitle {
+            color: #bbbbff;
+            margin-bottom: 25px;
+        }
+
+        .light-mode .subtitle {
+            color: #444488;
+        }
+
+        textarea {
+            width: 100%;
+            height: 130px;
+            padding: 15px;
+            font-size: 16px;
+            border-radius: 12px;
+            border: none;
+            outline: none;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 14px 40px;
+            font-size: 18px;
+            background: linear-gradient(90deg, #ff4477, #ff7744);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:disabled {
+            background: #444;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            margin-top: 20px;
+            font-size: 18px;
+            color: #ffdd55;
+            display: none;
+        }
+
+        video, img {
+            margin-top: 25px;
+            width: 100%;
+            border-radius: 15px;
+            display: none;
+        }
+
+        #downloadBtn {
+            margin-top: 15px;
+            display: none;
+            padding: 12px 30px;
+            background: #22cc66;
+        }
+
+        .example-btn, .style-btn {
+            margin: 6px;
+            padding: 8px 14px;
+            font-size: 14px;
+            background: #334488;
+        }
+
+        .examples-title, .style-title, .script-title {
+            margin-top: 15px;
+            margin-bottom: 8px;
+            color: #ffcc77;
+        }
+
+        .share-btn {
+            margin: 8px;
+            padding: 10px 20px;
+            font-size: 16px;
+            display: none;
+        }
+
+        #whatsappBtn {
+            background: #25d366;
+        }
+
+        #tiktokBtn {
+            background: #000000;
+        }
+
+        #modeBtn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 15px;
+        }
+
+        .script-box {
+            background: #222;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            display: none;
+            text-align: left;
+        }
+
+        .light-mode .script-box {
+            background: #eeeeee;
+        }
+    </style>
+</head>
+<body>
+    <button id="modeBtn" onclick="toggleMode()">🌙 Dark Mode</button>
+
+    <div class="container">
+        <h1>🎬 AI Video & Image Generator</h1>
+        <p class="subtitle">Turn your ideas into amazing videos, images & scripts!</p>
+
+        <textarea id="prompt" placeholder="Describe what you want to create..."></textarea>
+
+        <div class="examples-title">💡 Click an example prompt:</div>
+        <button class="example-btn" onclick="setPrompt('A cinematic 3D magical journey of discovering a new skill')">Magical Journey</button>
+        <button class="example-btn" onclick="setPrompt('A beautiful sunset over a calm ocean with flying birds')">Sunset Ocean</button>
+        <button class="example-btn" onclick="setPrompt('A futuristic city with glowing neon lights at night')">Futuristic City</button>
+        <button class="example-btn" onclick="setPrompt('A cute cartoon character dancing happily')">Cartoon Dance</button>
+
+        <div class="style-title">🎨 Choose Style:</div>
+        <button class="style-btn" onclick="setStyle('cinematic')">Cinematic</button>
+        <button class="style-btn" onclick="setStyle('cartoon')">Cartoon</button>
+        <button class="style-btn" onclick="setStyle('realistic')">Realistic</button>
+        <button class="style-btn" onclick="setStyle('anime')">Anime</button>
+
+        <br>
+        <button id="generateVideoBtn" onclick="generateVideo()">🎬 Create Video (Free Option)</button>
+        <button id="generateImageBtn" onclick="generateImage()">🖼️ Generate Image</button>
+        <button id="generateScriptBtn" onclick="generateScript()">📝 Generate Script</button>
+
+        <div class="loading" id="loadingText">⏳ Creating your masterpiece, please wait...</div>
+
+        <video id="resultVideo" controls></video>
+        <img id="resultImage" alt="AI Generated Image">
+
+        <div class="script-box" id="scriptBox">
+            <h3>📜 Your Script:</h3>
+            <p id="scriptOutput"></p>
+        </div>
+
+        <br>
+        <button id="downloadBtn" onclick="downloadContent()">📥 Download</button>
+        <br>
+        <button class="share-btn" id="whatsappBtn" onclick="shareWhatsApp()">📱 Share to WhatsApp</button>
+        <button class="share-btn" id="tiktokBtn" onclick="shareTikTok()">🎵 Share to TikTok</button>
+    </div>
+
+    <script>
+        let currentUrl = "";
+        let selectedStyle = "";
+
+        function toggleMode() {
+            document.body.classList.toggle("light-mode");
+            const btn = document.getElementById("modeBtn");
+            if(document.body.classList.contains("light-mode")) {
+                btn.textContent = "☀️ Light Mode";
+            } else {
+                btn.textContent = "🌙 Dark Mode";
+            }
+        }
+
+        function setPrompt(text) {
+            document.getElementById("prompt").value = text;
+        }
+
+        function setStyle(style) {
+            selectedStyle = style;
+            alert("Style selected: " + style);
+        }
+
+        async function generateVideo() {
+            let prompt = document.getElementById("prompt").value.trim();
+
+            if (selectedStyle) {
+                prompt = selectedStyle + " " + prompt;
+            }
+
+            if (!prompt) {
+                alert("Please write a description!");
+                return;
+            }
+
+            const videoWebsite = "https://magichour.ai/products/text-to-video";
+
+            try {
+                window.open(videoWebsite, "_blank");
+
+                await navigator.clipboard.writeText(prompt);
+
+                alert("Your video description has been copied! Paste it into Magic Hour to create your video.");
+            } catch (error) {
+                alert("Magic Hour has opened. Please copy your description and paste it into the video prompt box.");
+            }
+        }
+
+        async function generateImage() {
+            let prompt = document.getElementById("prompt").value.trim();
+            if(selectedStyle) prompt = selectedStyle + " " + prompt;
+
+            if (!prompt) {
+                alert("Please write a description!");
+                return;
+            }
+
+            document.getElementById("generateImageBtn").disabled = true;
+            document.getElementById("loadingText").style.display = "block";
+            document.getElementById("resultVideo").style.display = "none";
+            document.getElementById("resultImage").style.display = "none";
+            document.getElementById("scriptBox").style.display = "none";
+            document.getElementById("downloadBtn").style.display = "none";
+            document.getElementById("whatsappBtn").style.display = "none";
+            document.getElementById("tiktokBtn").style.display = "none";
+
+            try {
+                const image = await puter.ai.image.generate(prompt);
+                currentUrl = image.url;
+
+                document.getElementById("resultImage").src = currentUrl;
+                document.getElementById("resultImage").style.display = "block";
+                document.getElementById("downloadBtn").style.display = "block";
+            } catch (error) {
+                alert("Sorry, something went wrong! Please try again.");
+                console.log(error);
+            }
+
+            document.getElementById("loadingText").style.display = "none";
+            document.getElementById("generateImageBtn").disabled = false;
+        }
+
+        async function generateScript() {
+            const prompt = document.getElementById("prompt").value.trim();
+
+            if (!prompt) {
+                alert("Please write the topic for your script!");
+                return;
+            }
+
+            document.getElementById("generateScriptBtn").disabled = true;
+            document.getElementById("loadingText").style.display = "block";
+            document.getElementById("resultVideo").style.display = "none";
+            document.getElementById("resultImage").style.display = "none";
+            document.getElementById("scriptBox").style.display = "none";
+            document.getElementById("downloadBtn").style.display = "none";
+            document.getElementById("whatsappBtn").style.display = "none";
+            document.getElementById("tiktokBtn").style.display = "none";
+
+            try {
+                const response = await puter.ai.chat("Write a short and engaging TikTok or YouTube short script about: " + prompt);
+                document.getElementById("scriptOutput").textContent = response;
+                document.getElementById("scriptBox").style.display = "block";
+            } catch (error) {
+                alert("Sorry, something went wrong! Please try again.");
+                console.log(error);
+            }
+
+            document.getElementById("loadingText").style.display = "none";
+            document.getElementById("generateScriptBtn").disabled = false;
+        }
+
+        function downloadContent() {
+            const link = document.createElement("a");
+            link.href = currentUrl;
+            link.download = "ai-generated-content";
+            link.click();
+        }
+
+        function shareWhatsApp() {
+            window.open("https://wa.me/?text=Check%20out%20my%20AI%20generated%20content!%20" + currentUrl, "_blank");
+        }
+
+        function shareTikTok() {
+            window.open("https://www.tiktok.com/upload", "_blank");
+        }
+    </script>
+</body>
+</html>
