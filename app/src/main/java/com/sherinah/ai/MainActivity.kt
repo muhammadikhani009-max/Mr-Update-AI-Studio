@@ -551,6 +551,18 @@ private val voiceAsrExecutor = Executors.newSingleThreadExecutor()
             text = "Logout"
             isAllCaps = false
         }
+        val generatorButton = Button(this).apply {
+    text = "🎨 AI Studio"
+    isAllCaps = false
+
+    setOnClickListener {
+        val intent = Intent(
+            this@MainActivity,
+            GeneratorActivity::class.java
+        )
+        startActivity(intent)
+    }
+}
 
         modelButton = Button(this).apply {
     text = "📦 Import Voice Model"
@@ -563,6 +575,7 @@ listOf(
     stopVoiceButton,
     recordVoiceNoteButton,
     modelButton,
+    generatorButton,
     logoutButton
 ).forEach { button ->
     actions.addView(
