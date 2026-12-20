@@ -38,4 +38,9 @@ class GeneratorActivity : Activity() {
             super.onBackPressed()
         }
     }
+
+    override fun onDestroy() {
+        webView.destroy()
+        super.onDestroy()
+    }
 }
