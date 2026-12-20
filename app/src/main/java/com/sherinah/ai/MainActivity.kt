@@ -33,15 +33,12 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import org.json.JSONObject
 import org.json.JSONArray
-import org.vosk.Model
-import org.vosk.Recognizer
-import java.io.File
 import java.io.ByteArrayOutputStream
 import java.io.DataOutputStream
 import java.io.IOException
 import java.util.Locale
 import java.util.UUID
-import java.util.zip.ZipInputStream
+
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.Executors
@@ -53,7 +50,7 @@ class MainActivity : Activity() {
     	
     private const val SAMPLE_RATE = 16000
     private const val AUDIO_REQUEST_CODE = 101
-    private const val MODEL_PICKER_REQUEST_CODE = 102
+    
     private const val VOICE_NOTE_REQUEST_CODE = 103
     private const val ATTACHMENT_PICKER_REQUEST_CODE = 104
 }
@@ -87,42 +84,33 @@ private var permanentOwnerAccess = false
     @Volatile private var voiceActive = false
     @Volatile private var voiceProcessing = false
     @Volatile private var interruptionDetected = false
-    @Volatile private var modelLoading = false
 
-    private var textToSpeech: TextToSpeech? = null
-    private var ttsReady = false
-    private var ttsInitializing = false
+private var textToSpeech: TextToSpeech? = null
+private var ttsReady = false
+private var ttsInitializing = false
 
-    private var voskModel: Model? = null
-    @Volatile private var voskRecognizer: Recognizer? = null
-
-    @Volatile private var audioRecord: AudioRecord? = null
-    @Volatile private var audioThread: Thread? = null
-    @Volatile private var voiceSegmentUploading = false
+@Volatile private var audioRecord: AudioRecord? = null
+@Volatile private var audioThread: Thread? = null
+@Volatile private var voiceSegmentUploading = false
 private val voiceAsrExecutor = Executors.newSingleThreadExecutor()
-    private var echoCanceler: AcousticEchoCanceler? = null
-    private var noiseSuppressor: NoiseSuppressor? = null
-    private var gainControl: AutomaticGainControl? = null
+private var echoCanceler: AcousticEchoCanceler? = null
+private var noiseSuppressor: NoiseSuppressor? = null
+private var gainControl: AutomaticGainControl? = null
+@Volatile private var voiceNoteRecording = false
+@Volatile private var voiceNoteRecorder: AudioRecord? = null
+@Volatile private var voiceNoteThread: Thread? = null
+private val voiceNoteSegments = mutableListOf<String>()
+private val voiceNoteAudio = ByteArrayOutputStream()
+private var pendingVoiceNoteText = ""
 
-    @Volatile private var voiceNoteRecording = false
-    @Volatile private var voiceNoteRecorder: AudioRecord? = null
-    @Volatile private var voiceNoteThread: Thread? = null
-    @Volatile private var voiceNoteRecognizer: Recognizer? = null
-    private val voiceNoteSegments = mutableListOf<String>()
-    private val voiceNoteAudio = ByteArrayOutputStream()
-    private var pendingVoiceNoteText = ""
-
-    private lateinit var welcomeText: TextView
-    private lateinit var voiceButton: Button
-    private lateinit var stopVoiceButton: Button
-    private lateinit var modelButton: Button
-    private lateinit var recordVoiceNoteButton: Button
-    private lateinit var stopVoiceNoteButton: Button
-    private lateinit var sendVoiceNoteButton: Button
-    private lateinit var cancelVoiceNoteButton: Button
-    private lateinit var voiceNotePreview: TextView
-
-    private val modelFolderName = "vosk-model-small-en-us-0.15"
+private lateinit var welcomeText: TextView
+private lateinit var voiceButton: Button
+private lateinit var stopVoiceButton: Button
+private lateinit var recordVoiceNoteButton: Button
+private lateinit var stopVoiceNoteButton: Button
+private lateinit var sendVoiceNoteButton: Button
+private lateinit var cancelVoiceNoteButton: Button
+private lateinit var voiceNotePreview: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
@@ -591,17 +579,12 @@ layout.addView(
 }
 }
 
-        modelButton = Button(this).apply {
-    text = "📦 Import Voice Model"
-    isAllCaps = false
-    setOnClickListener { openModelPicker() }
-}
+        
 
 listOf(
     voiceButton,
     stopVoiceButton,
     recordVoiceNoteButton,
-    modelButton,
     generatorButton,
     logoutButton
 ).forEach { button ->
@@ -664,7 +647,7 @@ listOf(
 
         setContentView(layout)
         initializeTextToSpeech()
-        loadSavedModel()
+        
     }
 
    
@@ -1245,129 +1228,6 @@ private fun createSubscriptionCheckout(
             .setNegativeButton("Cancel", null)
             .show()
     }
-
-    private fun importModelZip(uri: Uri) {
-        if (modelLoading) return
-        modelLoading = true
-        modelButton.isEnabled = false
-        welcomeText.text = "Importing offline voice model. Please wait..."
-
-        executor.execute {
-            try {
-                val destination = File(filesDir, modelFolderName)
-                if (destination.exists()) destination.deleteRecursively()
-                if (!destination.mkdirs() && !destination.exists()) {
-                    throw IOException("Could not create model folder.")
-                }
-
-                val input = contentResolver.openInputStream(uri)
-                    ?: throw IOException("Could not open selected ZIP file.")
-
-                input.use { raw ->
-                    ZipInputStream(raw).use { zip ->
-                        var entry = zip.nextEntry
-                        while (entry != null) {
-                            val name = entry.name
-                            val prefix = "$modelFolderName/"
-                            val relative = when {
-                                name == modelFolderName -> ""
-                                name.startsWith(prefix) -> name.removePrefix(prefix)
-                                else -> name
-                            }
-
-                            if (relative.isNotEmpty()) {
-                                val outputFile = File(destination, relative)
-                                val safeRoot = destination.canonicalPath + File.separator
-
-                                if (!outputFile.canonicalPath.startsWith(safeRoot)) {
-                                    throw IOException("Invalid ZIP file path.")
-                                }
-
-                                if (entry.isDirectory) {
-                                    outputFile.mkdirs()
-                                } else {
-                                    outputFile.parentFile?.mkdirs()
-                                    outputFile.outputStream().use { out ->
-                                        zip.copyTo(out)
-                                    }
-                                }
-                            }
-
-                            zip.closeEntry()
-                            entry = zip.nextEntry
-                        }
-                    }
-                }
-
-                if (!File(destination, "am").exists() ||
-                    !File(destination, "conf").exists()
-                ) {
-                    throw IOException("The ZIP does not contain the expected Vosk model folders.")
-                }
-
-                mainHandler.post {
-                    modelLoading = false
-                    modelButton.isEnabled = true
-                    welcomeText.text = "Model imported. Loading offline voice recognition..."
-                    loadSavedModel()
-                }
-            } catch (e: Exception) {
-                File(filesDir, modelFolderName).deleteRecursively()
-
-                mainHandler.post {
-                    modelLoading = false
-                    modelButton.isEnabled = true
-                    welcomeText.text = "Model import failed."
-                    showMessage(e.localizedMessage ?: "Could not import model.")
-                }
-            }
-        }
-    }
-
-    
-private fun loadSavedModel() {
-    if (voskModel != null || modelLoading) return
-
-    val directory = File(filesDir, modelFolderName)
-
-    if (!File(directory, "am").exists() ||
-        !File(directory, "conf").exists()
-    ) {
-        welcomeText.text =
-            "Online Voice Assistant is ready. No offline voice model is required."
-        return
-    }
-
-    modelLoading = true
-    modelButton.isEnabled = false
-
-    executor.execute {
-        try {
-            val loaded = Model(directory.absolutePath)
-
-            mainHandler.post {
-                voskModel?.close()
-                voskModel = loaded
-                modelLoading = false
-                modelButton.isEnabled = true
-                welcomeText.text =
-                    "Offline voice model is ready. You can start Ms.Update."
-                modelButton.text = "Offline Voice Model Ready"
-            }
-        } catch (e: Exception) {
-            mainHandler.post {
-                modelLoading = false
-                modelButton.isEnabled = true
-                showMessage(e.localizedMessage ?: "Could not load Vosk model.")
-            }
-        }
-    }
-}
-
-
-    
-
-
 private fun initializeTextToSpeech() {
     if (ttsReady && textToSpeech != null) {
         val requestedLocale = when (selectedVoiceLanguage) {
@@ -1477,7 +1337,6 @@ private fun showSettingsMenu() {
         "Clear Current Chat",
         "Subscription & Plans",
         "Change Voice Language",
-        "Import Offline Voice Model",
         "Logout"
     )
 
@@ -1496,8 +1355,8 @@ private fun showSettingsMenu() {
 
                     chooseVoiceLanguage { }
                 }
-                5 -> openModelPicker()
-                6 -> {
+                
+                5 -> {
                     auth.signOut()
                     conversationHistory.clear()
                     showAuthScreen()
@@ -2656,11 +2515,7 @@ val json = JSONObject().put(
         stopVoiceSession()
         textToSpeech?.shutdown()
 
-        try {
-            voskModel?.close()
-        } catch (_: Exception) {}
-
-        voskModel = null
+        
         executor.shutdown()
         voiceAsrExecutor.shutdownNow()
 
@@ -2731,14 +2586,7 @@ private fun addChatBubble(
         chatScrollView.fullScroll(View.FOCUS_DOWN)
     }
 }
-private fun openModelPicker() {
-    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-        addCategory(Intent.CATEGORY_OPENABLE)
-        type = "application/zip"
-    }
 
-    startActivityForResult(intent, MODEL_PICKER_REQUEST_CODE)
-}
 
 private fun openAttachmentPicker() {
     val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
@@ -3013,13 +2861,5 @@ override fun onActivityResult(
         sendAttachmentToAI(uri)
         return
     }
-
-    if (
-        requestCode == MODEL_PICKER_REQUEST_CODE &&
-        resultCode == Activity.RESULT_OK
-    ) {
-        val uri = data?.data ?: return
-        importModelZip(uri)
-    }
 }
-} 
+}
