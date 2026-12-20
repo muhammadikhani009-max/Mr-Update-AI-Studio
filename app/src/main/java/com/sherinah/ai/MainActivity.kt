@@ -556,12 +556,8 @@ private val voiceAsrExecutor = Executors.newSingleThreadExecutor()
     isAllCaps = false
 
     setOnClickListener {
-        val intent = Intent(
-            this@MainActivity,
-            GeneratorActivity::class.java
-        )
-        startActivity(intent)
-    }
+    showAssistantScreen()
+}
 }
 
         modelButton = Button(this).apply {
