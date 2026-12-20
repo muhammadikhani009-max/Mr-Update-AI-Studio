@@ -387,7 +387,7 @@ private val voiceAsrExecutor = Executors.newSingleThreadExecutor()
         }
 
         val title = TextView(this).apply {
-            text = "Mr.Update Assistant AI"
+            text = "Mr.Update AI Studio"
             textSize = 19f
             setTextColor(Color.BLACK)
             gravity = Gravity.CENTER
