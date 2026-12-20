@@ -452,14 +452,45 @@ private lateinit var voiceNotePreview: TextView
         )
 
         addChatBubble("Ms.Update", "Hello! How can I help you today?", false)
-        studioWebView = WebView(this).apply {
+        
+studioWebView = WebView(this).apply {
     settings.javaScriptEnabled = true
     settings.domStorageEnabled = true
+
     webViewClient = WebViewClient()
     webChromeClient = WebChromeClient()
+
+    addJavascriptInterface(object {
+        @android.webkit.JavascriptInterface
+        fun getFirebaseToken(callback: String) {
+            val user = FirebaseAuth.getInstance().currentUser
+
+            if (user == null) {
+                runOnUiThread {
+                    evaluateJavascript("$callback(null)", null)
+                }
+                return
+            }
+
+            user.getIdToken(false).addOnCompleteListener { task ->
+                runOnUiThread {
+                    if (task.isSuccessful) {
+                        val token = JSONObject.quote(
+                            task.result?.token ?: ""
+                        )
+                        evaluateJavascript("$callback($token)", null)
+                    } else {
+                        evaluateJavascript("$callback(null)", null)
+                    }
+                }
+            }
+        }
+    }, "AndroidBridge")
+
     loadUrl("file:///android_asset/ai_studio/index.html")
     visibility = View.GONE
 }
+
 
 layout.addView(
     studioWebView,
