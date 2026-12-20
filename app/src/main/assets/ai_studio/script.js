@@ -119,20 +119,87 @@ function showPending(resultId, message) {
     result.textContent = message;
 }
 
-// AI Chat
-document.getElementById("sendChat").addEventListener("click", () => {
-    const prompt = document.getElementById("chatPrompt").value.trim();
 
-    if (!prompt) {
-        showPending("chatMessages", "Please enter a message.");
+// AI Chat - Firebase authenticated Render connection
+
+let studioHistory = [];
+
+window.onStudioToken = async function(token) {
+    const result = document.getElementById("chatMessages");
+    const input = document.getElementById("chatPrompt");
+
+    if (!token) {
+        result.textContent = "Authentication failed. Please sign in again.";
         return;
     }
 
-    showPending(
-        "chatMessages",
-        "AI Chat backend connection is not configured yet."
-    );
+    const message = window.pendingStudioMessage;
+    if (!message) return;
+
+    result.textContent = "Ms.Update is thinking...";
+
+    try {
+        const response = await fetch(
+            "https://mr-update-assistant-ai.onrender.com/chat",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + token
+                },
+                body: JSON.stringify({
+                    message: message,
+                    history: studioHistory.slice(-20)
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Chat request failed.");
+        }
+
+        if (!data.reply) {
+            throw new Error("The server returned no reply.");
+        }
+
+        studioHistory.push(
+            { role: "user", content: message },
+            { role: "assistant", content: data.reply }
+        );
+
+        result.textContent = "You: " + message + "\n\nMs.Update: " + data.reply;
+
+        input.value = "";
+        window.pendingStudioMessage = null;
+
+    } catch (error) {
+        result.textContent = "Error: " + error.message;
+    }
+};
+
+document.getElementById("sendChat").addEventListener("click", () => {
+    const input = document.getElementById("chatPrompt");
+    const message = input.value.trim();
+    const result = document.getElementById("chatMessages");
+
+    if (!message) {
+        result.textContent = "Please enter a message.";
+        return;
+    }
+
+    if (!window.AndroidBridge) {
+        result.textContent = "Android connection is unavailable.";
+        return;
+    }
+
+    window.pendingStudioMessage = message;
+    result.textContent = "Connecting to Ms.Update...";
+
+    AndroidBridge.getFirebaseToken("window.onStudioToken");
 });
+
 
 // AI Image
 document.getElementById("generateImage").addEventListener("click", () => {
@@ -220,4 +287,3 @@ document.getElementById("fileUpload").addEventListener("change", event => {
         "Selected file: " + file.name +
         " (" + Math.round(file.size / 1024) + " KB)";
 });
-
