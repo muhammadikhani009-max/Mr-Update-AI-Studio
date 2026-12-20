@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+openai
+httpx
+firebase-admin
+sqlalchemy
+psycopg[binary]
+python-multipart
+pypdf
+python-docx
