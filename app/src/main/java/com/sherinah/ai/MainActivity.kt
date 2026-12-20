@@ -26,6 +26,9 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.*
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.webkit.WebChromeClient
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import org.json.JSONObject
@@ -69,6 +72,7 @@ private var selectedVoiceLanguage = "eng"
 
     private lateinit var chatMessagesLayout: LinearLayout
     private lateinit var chatScrollView: ScrollView
+    private lateinit var studioWebView: WebView
     private lateinit var messageInput: EditText
 
     private val conversationHistory = ArrayList<JSONObject>()
@@ -369,9 +373,17 @@ private val voiceAsrExecutor = Executors.newSingleThreadExecutor()
             text = "‹ Back"
             isAllCaps = false
             setOnClickListener {
-                stopVoiceSession()
-                finish()
-            }
+    if (::studioWebView.isInitialized &&
+        studioWebView.visibility == View.VISIBLE
+    ) {
+        studioWebView.visibility = View.GONE
+        chatScrollView.visibility = View.VISIBLE
+        welcomeText.visibility = View.VISIBLE
+    } else {
+        stopVoiceSession()
+        finish()
+    }
+}
         }
 
         val title = TextView(this).apply {
@@ -452,6 +464,23 @@ private val voiceAsrExecutor = Executors.newSingleThreadExecutor()
         )
 
         addChatBubble("Ms.Update", "Hello! How can I help you today?", false)
+        studioWebView = WebView(this).apply {
+    settings.javaScriptEnabled = true
+    settings.domStorageEnabled = true
+    webViewClient = WebViewClient()
+    webChromeClient = WebChromeClient()
+    loadUrl("file:///android_asset/ai_studio/index.html")
+    visibility = View.GONE
+}
+
+layout.addView(
+    studioWebView,
+    LinearLayout.LayoutParams(
+        ViewGroup.LayoutParams.MATCH_PARENT,
+        0,
+        1f
+    )
+)
 
         val composer = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -556,7 +585,9 @@ private val voiceAsrExecutor = Executors.newSingleThreadExecutor()
     isAllCaps = false
 
     setOnClickListener {
-    showAssistantScreen()
+    chatScrollView.visibility = View.GONE
+    welcomeText.visibility = View.GONE
+    studioWebView.visibility = View.VISIBLE
 }
 }
 
