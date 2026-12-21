@@ -318,3 +318,25 @@ document.getElementById("studioSettings").addEventListener("click", () => {
         AndroidBridge.openSettings();
     }
 });
+const holdToRecord = document.getElementById("holdToRecord");
+
+if (holdToRecord) {
+    holdToRecord.addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        if (window.AndroidBridge) {
+            AndroidBridge.startVoiceNote();
+        }
+    });
+
+    holdToRecord.addEventListener("pointerup", () => {
+        if (window.AndroidBridge) {
+            AndroidBridge.finishVoiceNote();
+        }
+    });
+
+    holdToRecord.addEventListener("pointercancel", () => {
+        if (window.AndroidBridge) {
+            AndroidBridge.finishVoiceNote();
+        }
+    });
+}
