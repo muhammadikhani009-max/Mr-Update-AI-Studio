@@ -1,247 +1,283 @@
 
-const navButtons = document.querySelectorAll(".nav-btn");
-const pages = document.querySelectorAll(".page");
-const pageTitle = document.getElementById("pageTitle");
-const sidebar = document.querySelector(".sidebar");
-const menuToggle = document.getElementById("menuToggle");
+document.addEventListener("DOMContentLoaded", () => {
+    const navButtons = document.querySelectorAll(".nav-btn");
+    const pages = document.querySelectorAll(".page");
+    const pageTitle = document.getElementById("pageTitle");
+    const sidebar = document.querySelector(".sidebar");
+    const menuToggle = document.getElementById("menuToggle");
 
-const pageNames = {
-    chat: "AI Chat",
-    image: "AI Image",
-    video: "AI Video",
-    "image-video": "Image to Video",
-    scripts: "Script Generator",
-    upload: "Upload",
-    history: "History",
-    settings: "Settings"
-};
+    const titles = {
+        chat: "AI Chat",
+        image: "AI Image Generator",
+        video: "AI Video Generator",
+        "image-video": "Image to Video",
+        scripts: "Script Generator",
+        upload: "Upload Files",
+        history: "Creation History",
+        settings: "Studio Settings"
+    };
 
-function showPage(pageId) {
-    pages.forEach(page => {
-        page.classList.toggle("active", page.id === pageId);
-    });
+    // SINGLE-PAGE NAVIGATION
+    function showPage(pageId) {
+        pages.forEach(page => {
+            page.classList.toggle("active", page.id === pageId);
+        });
+
+        navButtons.forEach(button => {
+            button.classList.toggle(
+                "active",
+                button.dataset.page === pageId
+            );
+        });
+
+        pageTitle.textContent = titles[pageId] || "AI Studio";
+
+        sidebar.classList.remove("open");
+    }
 
     navButtons.forEach(button => {
-        button.classList.toggle(
-            "active",
-            button.dataset.page === pageId
+        button.addEventListener("click", () => {
+            showPage(button.dataset.page);
+        });
+    });
+
+    // MOBILE SIDEBAR
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+
+    // CLOSE SIDEBAR WHEN CLICKING OUTSIDE
+    document.addEventListener("click", event => {
+        if (
+            sidebar.classList.contains("open") &&
+            !sidebar.contains(event.target) &&
+            !menuToggle.contains(event.target)
+        ) {
+            sidebar.classList.remove("open");
+        }
+    });
+
+    // THEME SETTINGS
+    const themeSelect = document.getElementById("themeSelect");
+
+    const savedTheme = localStorage.getItem("mrUpdateTheme") || "dark";
+
+    function applyTheme(theme) {
+        document.body.classList.toggle(
+            "light-theme",
+            theme === "light"
         );
-    });
 
-    pageTitle.textContent = pageNames[pageId] || "AI Studio";
+        themeSelect.value = theme;
 
-    sidebar.classList.remove("open");
-}
-
-navButtons.forEach(button => {
-    button.addEventListener("click", () => {
-        showPage(button.dataset.page);
-    });
-});
-
-menuToggle.addEventListener("click", () => {
-    sidebar.classList.toggle("open");
-});
-
-// Theme settings
-const themeSelect = document.getElementById("themeSelect");
-
-const savedTheme = localStorage.getItem("mrUpdateTheme") || "dark";
-
-document.body.classList.toggle("light-theme", savedTheme === "light");
-themeSelect.value = savedTheme;
-
-themeSelect.addEventListener("change", () => {
-    const theme = themeSelect.value;
-
-    document.body.classList.toggle("light-theme", theme === "light");
-
-    localStorage.setItem("mrUpdateTheme", theme);
-});
-
-// Creation history
-const historyList = document.getElementById("historyList");
-
-function saveHistory(type, prompt) {
-    const history = JSON.parse(
-        localStorage.getItem("mrUpdateHistory") || "[]"
-    );
-
-    history.unshift({
-        type: type,
-        prompt: prompt,
-        date: new Date().toLocaleString()
-    });
-
-    localStorage.setItem(
-        "mrUpdateHistory",
-        JSON.stringify(history.slice(0, 50))
-    );
-
-    displayHistory();
-}
-
-function displayHistory() {
-    const history = JSON.parse(
-        localStorage.getItem("mrUpdateHistory") || "[]"
-    );
-
-    if (history.length === 0) {
-        historyList.textContent = "No creations yet.";
-        return;
+        localStorage.setItem("mrUpdateTheme", theme);
     }
 
-    historyList.innerHTML = "";
+    applyTheme(savedTheme);
 
-    history.forEach(item => {
-        const entry = document.createElement("div");
-        entry.className = "history-entry";
-
-        const heading = document.createElement("strong");
-        heading.textContent = item.type;
-
-        const description = document.createElement("p");
-        description.textContent = item.prompt;
-
-        const date = document.createElement("small");
-        date.textContent = item.date;
-
-        entry.append(heading, description, date);
-        historyList.appendChild(entry);
+    themeSelect.addEventListener("change", () => {
+        applyTheme(themeSelect.value);
     });
-}
 
-displayHistory();
+    // CREATION HISTORY
+    function saveHistory(type, prompt, status) {
+        let history = JSON.parse(
+            localStorage.getItem("mrUpdateHistory") || "[]"
+        );
 
-// Temporary feature status
-function showPending(resultId, message) {
-    const result = document.getElementById(resultId);
-    result.textContent = message;
-}
+        history.unshift({
+            type,
+            prompt,
+            status,
+            date: new Date().toLocaleString()
+        });
 
+        history = history.slice(0, 50);
 
+        localStorage.setItem(
+            "mrUpdateHistory",
+            JSON.stringify(history)
+        );
 
-// AI Chat - Connected through Android Kotlin
-
-window.onStudioReply = function(reply) {
-    const result = document.getElementById("chatMessages");
-
-    if (!reply) {
-        result.textContent =
-            "Ms.Update could not respond. Please try again.";
-        return;
+        renderHistory();
     }
 
-    result.textContent = "Ms.Update: " + reply;
-};
+    function renderHistory() {
+        const historyList = document.getElementById("historyList");
 
+        const history = JSON.parse(
+            localStorage.getItem("mrUpdateHistory") || "[]"
+        );
+
+        if (history.length === 0) {
+            historyList.textContent = "No creations yet.";
+            return;
+        }
+
+        historyList.replaceChildren();
+
+        history.forEach(item => {
+            const entry = document.createElement("div");
+            entry.style.padding = "12px";
+            entry.style.borderBottom = "1px solid var(--border)";
+
+            const heading = document.createElement("strong");
+            heading.textContent = item.type;
+
+            const description = document.createElement("p");
+            description.textContent = item.prompt;
+
+            const status = document.createElement("small");
+            status.textContent = item.status + " • " + item.date;
+
+            entry.append(heading, description, status);
+            historyList.appendChild(entry);
+        });
+    }
+
+    renderHistory();
+
+    // FILE UPLOAD PREVIEW
+    const fileUpload = document.getElementById("fileUpload");
+    const uploadResult = document.getElementById("uploadResult");
+
+    fileUpload.addEventListener("change", () => {
+        const file = fileUpload.files[0];
+
+        uploadResult.replaceChildren();
+
+        if (!file) return;
+
+        const message = document.createElement("p");
+        message.textContent =
+            "Selected: " + file.name +
+            " (" + Math.round(file.size / 1024) + " KB)";
+
+        uploadResult.appendChild(message);
+
+        if (file.type.startsWith("image/")) {
+            const preview = document.createElement("img");
+            preview.alt = "Selected image preview";
+            preview.style.maxWidth = "100%";
+
+            const reader = new FileReader();
+
+            reader.onload = () => {
+                preview.src = reader.result;
+                uploadResult.appendChild(preview);
+            };
+
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // INITIAL PAGE
+    showPage("chat");
+
+    // TEMPORARY PLACEHOLDER BUTTON HANDLERS
+    // Real AI backend connections will be added separately.
+
+    function showBackendMessage(resultId, message) {
+        const result = document.getElementById(resultId);
+        result.textContent = message;
+    }
+
+    
 document.getElementById("sendChat").addEventListener("click", () => {
     const input = document.getElementById("chatPrompt");
-    const result = document.getElementById("chatMessages");
-    const message = input.value.trim();
+    const prompt = input.value.trim();
 
-    if (!message) {
-        result.textContent = "Please enter a message.";
+    if (!prompt) {
+        alert("Please enter a message.");
         return;
     }
 
-    if (!window.AndroidBridge) {
-        result.textContent = "Android connection is unavailable.";
-        return;
+    if (
+        window.AndroidBridge &&
+        typeof window.AndroidBridge.sendChat === "function"
+    ) {
+        addStudioMessage("You", prompt, true);
+        input.value = "";
+
+        window.AndroidBridge.sendChat(prompt);
+    } else {
+        showBackendMessage(
+            "chatMessages",
+            "Android connection is not available."
+        );
     }
-
-    result.textContent = "Ms.Update is thinking...";
-
-    window.AndroidBridge.sendChat(message);
-
-    input.value = "";
 });
 
+window.onStudioReply = function(reply) {
+    addStudioMessage("Ms.Update", reply, false);
+};
 
+function addStudioMessage(name, message, isUser) {
+    const container = document.getElementById("chatMessages");
+    const bubble = document.createElement("div");
 
-// AI Image
+    bubble.className = isUser ? "user-message" : "assistant-message";
+    bubble.textContent = name + ": " + message;
+
+    container.appendChild(bubble);
+    container.scrollTop = container.scrollHeight;
+}
 document.getElementById("generateImage").addEventListener("click", () => {
     const prompt = document.getElementById("imagePrompt").value.trim();
 
     if (!prompt) {
-        showPending("imageResult", "Please describe the image.");
+        alert("Please describe your image.");
         return;
     }
 
-    showPending(
+    showBackendMessage(
         "imageResult",
-        "AI Image generation backend is not connected yet."
+        "Image generation is not connected yet. Backend setup is required."
     );
-
-    saveHistory("AI Image", prompt);
 });
 
-// AI Video
 document.getElementById("generateVideo").addEventListener("click", () => {
     const prompt = document.getElementById("videoPrompt").value.trim();
 
     if (!prompt) {
-        showPending("videoResult", "Please describe the video.");
+        alert("Please describe your video.");
         return;
     }
 
-    showPending(
+    showBackendMessage(
         "videoResult",
-        "AI Video generation backend is not connected yet."
+        "Video generation is not connected yet. Backend setup is required."
     );
-
-    saveHistory("AI Video", prompt);
 });
-
-// Image to Video
+  
 document.getElementById("animateImage").addEventListener("click", () => {
-    const image = document.getElementById("animationImage").files[0];
+    const file = document.getElementById("animationImage").files[0];
     const prompt = document.getElementById("animationPrompt").value.trim();
 
-    if (!image) {
-        showPending("animationResult", "Please select an image first.");
+    if (!file || !prompt) {
+        alert("Please select an image and describe the animation.");
         return;
     }
 
-    if (!prompt) {
-        showPending("animationResult", "Please describe the movement.");
-        return;
-    }
-
-    showPending(
+    showBackendMessage(
         "animationResult",
-        "Image to Video backend is not connected yet."
+        "Image-to-video is not connected yet. Backend setup is required."
     );
-
-    saveHistory("Image to Video", prompt);
 });
 
-// Script Generator
+
+    
 document.getElementById("generateScript").addEventListener("click", () => {
     const prompt = document.getElementById("scriptPrompt").value.trim();
 
     if (!prompt) {
-        showPending("scriptResult", "Please enter a script topic.");
+        alert("Please enter your script topic.");
         return;
     }
 
-    showPending(
+    showBackendMessage(
         "scriptResult",
-        "Script Generator backend is not connected yet."
+        "Script generation will use the existing AI backend."
     );
-
-    saveHistory("Script Generator", prompt);
 });
-
-// File Upload
-document.getElementById("fileUpload").addEventListener("change", event => {
-    const file = event.target.files[0];
-
-    if (!file) return;
-
-    const result = document.getElementById("uploadResult");
-
-    result.textContent =
-        "Selected file: " + file.name +
-        " (" + Math.round(file.size / 1024) + " KB)";
 });
