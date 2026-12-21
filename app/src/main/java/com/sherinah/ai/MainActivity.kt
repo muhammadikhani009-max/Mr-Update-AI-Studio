@@ -499,6 +499,21 @@ addJavascriptInterface(object {
             showSettingsMenu()
         }
     }
+    @android.webkit.JavascriptInterface
+fun startVoiceNote() {
+    runOnUiThread {
+        startVoiceNoteRecording()
+    }
+}
+
+@android.webkit.JavascriptInterface
+fun finishVoiceNote() {
+    runOnUiThread {
+        if (voiceNoteRecording) {
+            finishVoiceNoteRecording(true)
+        }
+    }
+}
 
     @android.webkit.JavascriptInterface
 fun backToAssistant() {
