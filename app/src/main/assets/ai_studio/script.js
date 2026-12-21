@@ -120,69 +120,25 @@ function showPending(resultId, message) {
 }
 
 
-// AI Chat - Firebase authenticated Render connection
 
-let studioHistory = [];
+// AI Chat - Connected through Android Kotlin
 
-window.onStudioToken = async function(token) {
+window.onStudioReply = function(reply) {
     const result = document.getElementById("chatMessages");
-    const input = document.getElementById("chatPrompt");
 
-    if (!token) {
-        result.textContent = "Authentication failed. Please sign in again.";
+    if (!reply) {
+        result.textContent =
+            "Ms.Update could not respond. Please try again.";
         return;
     }
 
-    const message = window.pendingStudioMessage;
-    if (!message) return;
-
-    result.textContent = "Ms.Update is thinking...";
-
-    try {
-        const response = await fetch(
-            "https://mr-update-assistant-ai.onrender.com/chat",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": "Bearer " + token
-                },
-                body: JSON.stringify({
-                    message: message,
-                    history: studioHistory.slice(-20)
-                })
-            }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.detail || "Chat request failed.");
-        }
-
-        if (!data.reply) {
-            throw new Error("The server returned no reply.");
-        }
-
-        studioHistory.push(
-            { role: "user", content: message },
-            { role: "assistant", content: data.reply }
-        );
-
-        result.textContent = "You: " + message + "\n\nMs.Update: " + data.reply;
-
-        input.value = "";
-        window.pendingStudioMessage = null;
-
-    } catch (error) {
-        result.textContent = "Error: " + error.message;
-    }
+    result.textContent = "Ms.Update: " + reply;
 };
 
 document.getElementById("sendChat").addEventListener("click", () => {
     const input = document.getElementById("chatPrompt");
-    const message = input.value.trim();
     const result = document.getElementById("chatMessages");
+    const message = input.value.trim();
 
     if (!message) {
         result.textContent = "Please enter a message.";
@@ -194,11 +150,13 @@ document.getElementById("sendChat").addEventListener("click", () => {
         return;
     }
 
-    window.pendingStudioMessage = message;
-    result.textContent = "Connecting to Ms.Update...";
+    result.textContent = "Ms.Update is thinking...";
 
-    AndroidBridge.getFirebaseToken("window.onStudioToken");
+    window.AndroidBridge.sendChat(message);
+
+    input.value = "";
 });
+
 
 
 // AI Image
