@@ -22,6 +22,9 @@ document.addEventListener("DOMContentLoaded", () => {
         pages.forEach(page => {
             page.classList.toggle("active", page.id === pageId);
         });
+        window.showStudioChat = function() {
+    showPage("chat");
+};
 
         navButtons.forEach(button => {
             button.classList.toggle(
