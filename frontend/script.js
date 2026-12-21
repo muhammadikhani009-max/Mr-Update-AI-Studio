@@ -222,70 +222,61 @@ function addStudioMessage(name, message, isUser) {
     container.appendChild(bubble);
     container.scrollTop = container.scrollHeight;
 }
+document.getElementById("generateImage").addEventListener("click", () => {
+    const prompt = document.getElementById("imagePrompt").value.trim();
+
+    if (!prompt) {
+        alert("Please describe your image.");
+        return;
+    }
+
+    showBackendMessage(
+        "imageResult",
+        "Image generation is not connected yet. Backend setup is required."
+    );
+});
+
+document.getElementById("generateVideo").addEventListener("click", () => {
+    const prompt = document.getElementById("videoPrompt").value.trim();
+
+    if (!prompt) {
+        alert("Please describe your video.");
+        return;
+    }
+
+    showBackendMessage(
+        "videoResult",
+        "Video generation is not connected yet. Backend setup is required."
+    );
+});
+  
+document.getElementById("animateImage").addEventListener("click", () => {
+    const file = document.getElementById("animationImage").files[0];
+    const prompt = document.getElementById("animationPrompt").value.trim();
+
+    if (!file || !prompt) {
+        alert("Please select an image and describe the animation.");
+        return;
+    }
+
+    showBackendMessage(
+        "animationResult",
+        "Image-to-video is not connected yet. Backend setup is required."
+    );
+});
 
 
-    document.getElementById("generateImage").addEventListener("click", () => {
-        const prompt = document.getElementById("imagePrompt").value.trim();
+    
+document.getElementById("generateScript").addEventListener("click", () => {
+    const prompt = document.getElementById("scriptPrompt").value.trim();
 
-        if (!prompt) {
-            alert("Please describe your image.");
-            return;
-        }
+    if (!prompt) {
+        alert("Please enter your script topic.");
+        return;
+    }
 
-        showBackendMessage(
-            "imageResult",
-            "Image generation backend connection pending."
-        );
-
-        saveHistory("AI Image", prompt, "Waiting for backend");
-    });
-
-    document.getElementById("generateVideo").addEventListener("click", () => {
-        const prompt = document.getElementById("videoPrompt").value.trim();
-
-        if (!prompt) {
-            alert("Please describe your video.");
-            return;
-        }
-
-        showBackendMessage(
-            "videoResult",
-            "Video generation backend connection pending."
-        );
-
-        saveHistory("AI Video", prompt, "Waiting for backend");
-    });
-
-    document.getElementById("animateImage").addEventListener("click", () => {
-        const file = document.getElementById("animationImage").files[0];
-        const prompt = document.getElementById("animationPrompt").value.trim();
-
-        if (!file || !prompt) {
-            alert("Please select an image and describe the animation.");
-            return;
-        }
-
-        showBackendMessage(
-            "animationResult",
-            "Image-to-video backend connection pending."
-        );
-
-        saveHistory("Image to Video", prompt, "Waiting for backend");
-    });
-
-    document.getElementById("generateScript").addEventListener("click", () => {
-        const prompt = document.getElementById("scriptPrompt").value.trim();
-
-        if (!prompt) {
-            alert("Please enter your script topic.");
-            return;
-        }
-
-        showBackendMessage(
-            "scriptResult",
-            "Script generation backend connection pending."
-        );
-
-        saveHistory("Script", prompt, "Waiting for backend");
-    });
+    showBackendMessage(
+        "scriptResult",
+        "Script generation will use the existing AI backend."
+    );
 });
