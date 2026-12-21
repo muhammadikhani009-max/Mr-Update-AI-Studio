@@ -280,3 +280,4 @@ document.getElementById("generateScript").addEventListener("click", () => {
         "Script generation will use the existing AI backend."
     );
 });
+});
