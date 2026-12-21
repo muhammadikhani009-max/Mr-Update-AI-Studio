@@ -182,19 +182,47 @@ document.addEventListener("DOMContentLoaded", () => {
         result.textContent = message;
     }
 
-    document.getElementById("sendChat").addEventListener("click", () => {
-        const prompt = document.getElementById("chatPrompt").value.trim();
+    
+document.getElementById("sendChat").addEventListener("click", () => {
+    const input = document.getElementById("chatPrompt");
+    const prompt = input.value.trim();
 
-        if (!prompt) {
-            alert("Please enter a message.");
-            return;
-        }
+    if (!prompt) {
+        alert("Please enter a message.");
+        return;
+    }
 
+    if (
+        window.AndroidBridge &&
+        typeof window.AndroidBridge.sendChat === "function"
+    ) {
+        addStudioMessage("You", prompt, true);
+        input.value = "";
+
+        window.AndroidBridge.sendChat(prompt);
+    } else {
         showBackendMessage(
             "chatMessages",
-            "Backend connection pending. Your message: " + prompt
+            "Android connection is not available."
         );
-    });
+    }
+});
+
+window.onStudioReply = function(reply) {
+    addStudioMessage("Ms.Update", reply, false);
+};
+
+function addStudioMessage(name, message, isUser) {
+    const container = document.getElementById("chatMessages");
+    const bubble = document.createElement("div");
+
+    bubble.className = isUser ? "user-message" : "assistant-message";
+    bubble.textContent = name + ": " + message;
+
+    container.appendChild(bubble);
+    container.scrollTop = container.scrollHeight;
+}
+
 
     document.getElementById("generateImage").addEventListener("click", () => {
         const prompt = document.getElementById("imagePrompt").value.trim();
