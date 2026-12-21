@@ -518,12 +518,10 @@ fun finishVoiceNote() {
     @android.webkit.JavascriptInterface
 fun backToAssistant() {
     runOnUiThread {
-        header.visibility = View.VISIBLE
-        studioWebView.visibility = View.GONE
-        chatScrollView.visibility = View.VISIBLE
-        welcomeText.visibility = View.VISIBLE
-        studioComposer.visibility = View.VISIBLE
-        studioActionsScroll.visibility = View.VISIBLE
+        studioWebView.evaluateJavascript(
+            "window.showStudioChat()",
+            null
+        )
     }
 }
 
