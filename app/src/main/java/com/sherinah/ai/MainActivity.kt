@@ -472,6 +472,33 @@ addJavascriptInterface(object {
             }
         }
     }
+        @android.webkit.JavascriptInterface
+    fun startVoice() {
+        runOnUiThread {
+            startVoiceSession()
+        }
+    }
+
+    @android.webkit.JavascriptInterface
+    fun stopVoice() {
+        runOnUiThread {
+            stopVoiceSession()
+        }
+    }
+
+    @android.webkit.JavascriptInterface
+    fun openAttachment() {
+        runOnUiThread {
+            openAttachmentPicker()
+        }
+    }
+
+    @android.webkit.JavascriptInterface
+    fun openSettings() {
+        runOnUiThread {
+            showSettingsMenu()
+        }
+    }
 
     @android.webkit.JavascriptInterface
 fun backToAssistant() {
