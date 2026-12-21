@@ -62,11 +62,15 @@ private lateinit var messageInput: EditText
 private lateinit var studioComposer: LinearLayout
 private lateinit var studioActionsScroll: HorizontalScrollView
 
-private val executor = Executors.newSingleThreFirebaseAuth
-    private val executor = Executors.newSingleThreadExecutor()
-    private val voiceLanguagePreferences by lazy {
-    getSharedPreferences("mr_update_voice_settings", Context.MODEFirebaseAuth
-    
+private val executor = Executors.newSingleThreadExecutor()
+
+private val voiceLanguagePreferences by lazy {
+    getSharedPreferences(
+        "mr_update_voice_settings",
+        Context.MODE_PRIVATE
+    )
+}
+
 @Volatile
 private var selectedVoiceLanguage = "eng"
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -75,9 +79,7 @@ private var selectedVoiceLanguage = "eng"
 
     private lateinit var chatMessagesLayout: LinearLayout
     private lateinit var chatScrollView: ScrollView
-    private lateinit var studioWebView: WebView
-    private lateinit var messageInput: EditText
-
+    
     private val conversationHistory = ArrayList<JSONObject>()
 
     private lateinit var chatPreferences: SharedPreferences
