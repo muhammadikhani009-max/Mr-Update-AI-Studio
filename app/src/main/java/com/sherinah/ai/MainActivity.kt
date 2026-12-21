@@ -55,12 +55,18 @@ class MainActivity : Activity() {
     private const val ATTACHMENT_PICKER_REQUEST_CODE = 104
 }
 
+    
     private lateinit var auth: FirebaseAuth
+private lateinit var studioWebView: WebView
+private lateinit var messageInput: EditText
+private lateinit var studioComposer: LinearLayout
+private lateinit var studioActionsScroll: HorizontalScrollView
+
+private val executor = Executors.newSingleThreFirebaseAuth
     private val executor = Executors.newSingleThreadExecutor()
     private val voiceLanguagePreferences by lazy {
-    getSharedPreferences("mr_update_voice_settings", Context.MODE_PRIVATE)
-}
-
+    getSharedPreferences("mr_update_voice_settings", Context.MODEFirebaseAuth
+    
 @Volatile
 private var selectedVoiceLanguage = "eng"
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -370,8 +376,8 @@ val backButton = Button(this).apply {
             chatScrollView.visibility = View.VISIBLE
             welcomeText.visibility = View.VISIBLE
 
-            layout.getChildAt(4).visibility = View.VISIBLE
-            layout.getChildAt(5).visibility = View.VISIBLE
+            studioComposer.visibility = View.VISIBLE
+studioActionsScroll.visibility = View.VISIBLE
         } else {
             stopVoiceSession()
             finish()
@@ -500,7 +506,7 @@ layout.addView(
     )
 )
 
-        val composer = LinearLayout(this).apply {
+        studioComposer = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
@@ -525,12 +531,12 @@ layout.addView(
         openAttachmentPicker()
     }
 }
+val sendButton = Button(this).apply {
+    text = "Send"
+    isAllCaps = false
+}
 
-        val sendButton = Button(this).apply {
-            text = "Send"
-            isAllCaps = false
-        }
-        composer.addView(
+studioComposer.addView(
     attachButton,
     LinearLayout.LayoutParams(
         ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -538,25 +544,26 @@ layout.addView(
     )
 )
 
-        composer.addView(
-            messageInput,
-            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-        )
-        composer.addView(
-            sendButton,
-            LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-        )
+studioComposer.addView(
+    messageInput,
+    LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+)
 
-        layout.addView(
-            composer,
-            LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-        )
+studioComposer.addView(
+    sendButton,
+    LinearLayout.LayoutParams(
+        ViewGroup.LayoutParams.WRAP_CONTENT,
+        ViewGroup.LayoutParams.WRAP_CONTENT
+    )
+)
+
+layout.addView(
+    studioComposer,
+    LinearLayout.LayoutParams(
+        ViewGroup.LayoutParams.MATCH_PARENT,
+        ViewGroup.LayoutParams.WRAP_CONTENT
+    )
+)
 
         sendButton.setOnClickListener {
             val message = messageInput.text.toString().trim()
@@ -569,7 +576,7 @@ layout.addView(
             }
         }
 
-         val actionsScroll = HorizontalScrollView(this).apply {
+         studioActionsScroll = HorizontalScrollView(this).apply {
     isHorizontalScrollBarEnabled = false
 }
 
@@ -609,8 +616,8 @@ val generatorButton = Button(this).apply {
         chatScrollView.visibility = View.GONE
         welcomeText.visibility = View.GONE
 
-        composer.visibility = View.GONE
-actionsScroll.visibility = View.GONE
+        studioComposer.visibility = View.GONE
+studioActionsScroll.visibility = View.GONE
 
         studioWebView.visibility = View.VISIBLE
     }
@@ -634,9 +641,9 @@ listOf(
     )
 }
 
-        actionsScroll.addView(actions)
+        studioActionsScroll.addView(actions)
         layout.addView(
-            actionsScroll,
+    studioActionsScroll,
             LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
@@ -2882,10 +2889,9 @@ override fun onBackPressed() {
         chatScrollView.visibility = View.VISIBLE
         welcomeText.visibility = View.VISIBLE
 
-        layout.getChildAt(4).visibility = View.VISIBLE
-        layout.getChildAt(5).visibility = View.VISIBLE
+        studioComposer.visibility = View.VISIBLE
+        studioActionsScroll.visibility = View.VISIBLE
     } else {
         super.onBackPressed()
     }
 }
-} 
