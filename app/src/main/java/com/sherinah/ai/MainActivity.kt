@@ -357,22 +357,28 @@ private lateinit var voiceNotePreview: TextView
             gravity = Gravity.CENTER_VERTICAL
         }
 
-        val backButton = Button(this).apply {
-            text = "‹ Back"
-            isAllCaps = false
-            setOnClickListener {
-    if (::studioWebView.isInitialized &&
-        studioWebView.visibility == View.VISIBLE
-    ) {
-        studioWebView.visibility = View.GONE
-        chatScrollView.visibility = View.VISIBLE
-        welcomeText.visibility = View.VISIBLE
-    } else {
-        stopVoiceSession()
-        finish()
+        
+val backButton = Button(this).apply {
+    text = "‹ Back"
+    isAllCaps = false
+
+    setOnClickListener {
+        if (::studioWebView.isInitialized &&
+            studioWebView.visibility == View.VISIBLE
+        ) {
+            studioWebView.visibility = View.GONE
+            chatScrollView.visibility = View.VISIBLE
+            welcomeText.visibility = View.VISIBLE
+
+            layout.getChildAt(4).visibility = View.VISIBLE
+            layout.getChildAt(5).visibility = View.VISIBLE
+        } else {
+            stopVoiceSession()
+            finish()
+        }
     }
 }
-        }
+
 
         val title = TextView(this).apply {
             text = "Mr.Update AI Studio"
@@ -453,38 +459,37 @@ private lateinit var voiceNotePreview: TextView
 
         addChatBubble("Ms.Update", "Hello! How can I help you today?", false)
         
+
 studioWebView = WebView(this).apply {
     settings.javaScriptEnabled = true
     settings.domStorageEnabled = true
+    settings.allowFileAccess = true
 
     webViewClient = WebViewClient()
     webChromeClient = WebChromeClient()
 
-    
-addJavascriptInterface(object {
+    addJavascriptInterface(object {
 
-    @android.webkit.JavascriptInterface
-    fun sendChat(message: String) {
-        if (message.isBlank()) return
+        @android.webkit.JavascriptInterface
+        fun sendChat(message: String) {
+            if (message.isBlank()) return
 
-        sendMessageToAI(message) { reply ->
-            runOnUiThread {
-                val safeReply = JSONObject.quote(reply)
-                studioWebView.evaluateJavascript(
-                    "window.onStudioReply($safeReply)",
-                    null
-                )
+            sendMessageToAI(message) { reply ->
+                runOnUiThread {
+                    val safeReply = JSONObject.quote(reply)
+                    studioWebView.evaluateJavascript(
+                        "window.onStudioReply($safeReply)",
+                        null
+                    )
+                }
             }
         }
-    }
 
-}, "AndroidBridge")
-
+    }, "AndroidBridge")
 
     loadUrl("file:///android_asset/ai_studio/index.html")
     visibility = View.GONE
 }
-
 
 layout.addView(
     studioWebView,
@@ -564,9 +569,9 @@ layout.addView(
             }
         }
 
-        val actionsScroll = HorizontalScrollView(this).apply {
-            isHorizontalScrollBarEnabled = false
-        }
+         val actionsScroll = HorizontalScrollView(this).apply {
+    isHorizontalScrollBarEnabled = false
+}
 
         val actions = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -593,18 +598,23 @@ layout.addView(
             text = "Logout"
             isAllCaps = false
         }
-        val generatorButton = Button(this).apply {
+        
+val generatorButton = Button(this).apply {
     text = "🎨 AI Studio"
     isAllCaps = false
 
     setOnClickListener {
-    chatScrollView.visibility = View.GONE
-    welcomeText.visibility = View.GONE
-    studioWebView.visibility = View.VISIBLE
-}
-}
+        stopVoiceSession()
 
-        
+        chatScrollView.visibility = View.GONE
+        welcomeText.visibility = View.GONE
+
+        composer.visibility = View.GONE
+actionsScroll.visibility = View.GONE
+
+        studioWebView.visibility = View.VISIBLE
+    }
+}
 
 listOf(
     voiceButton,
@@ -2861,6 +2871,21 @@ override fun onActivityResult(
         val uri = data?.data ?: return
         sendAttachmentToAI(uri)
         return
+    }
+}
+override fun onBackPressed() {
+    if (::studioWebView.isInitialized &&
+        studioWebView.visibility == View.VISIBLE
+    ) {
+        studioWebView.visibility = View.GONE
+
+        chatScrollView.visibility = View.VISIBLE
+        welcomeText.visibility = View.VISIBLE
+
+        layout.getChildAt(4).visibility = View.VISIBLE
+        layout.getChildAt(5).visibility = View.VISIBLE
+    } else {
+        super.onBackPressed()
     }
 }
 } 
