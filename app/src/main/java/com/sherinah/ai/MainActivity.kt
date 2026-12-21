@@ -244,6 +244,7 @@ private lateinit var voiceNotePreview: TextView
         conversationHistory.clear()
 
         val layout = createLayout()
+        layout.setPadding(0, dp(10), 0, dp(8))
         addTitle(layout, "Mr.Update Assistant AI")
 
         val message = TextView(this).apply {
@@ -304,8 +305,8 @@ private lateinit var voiceNotePreview: TextView
                     }
             }
         }
-
-        setContentView(layout)
+        
+setContentView(layout)
     }
 
     private fun showVerificationScreen() {
@@ -361,31 +362,12 @@ private lateinit var voiceNotePreview: TextView
         val layout = createLayout()
 
         val header = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
+            orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
         }
 
         
-val backButton = Button(this).apply {
-    text = "‹ Back"
-    isAllCaps = false
 
-    setOnClickListener {
-        if (::studioWebView.isInitialized &&
-            studioWebView.visibility == View.VISIBLE
-        ) {
-            studioWebView.visibility = View.GONE
-            chatScrollView.visibility = View.VISIBLE
-            welcomeText.visibility = View.VISIBLE
-
-            studioComposer.visibility = View.VISIBLE
-studioActionsScroll.visibility = View.VISIBLE
-        } else {
-            stopVoiceSession()
-            finish()
-        }
-    }
-}
 
 
         val title = TextView(this).apply {
@@ -401,10 +383,7 @@ studioActionsScroll.visibility = View.VISIBLE
             setOnClickListener { showSettingsMenu() }
         }
 
-        header.addView(
-            backButton,
-            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-        )
+        
         header.addView(
             title,
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 2f)
@@ -596,9 +575,9 @@ layout.addView(
 }
 
         val actions = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
+    orientation = LinearLayout.VERTICAL
+    gravity = Gravity.CENTER_HORIZONTAL
+}
 
         voiceButton = Button(this).apply {
             text = "🎤 Voice Assistant"
@@ -645,15 +624,12 @@ listOf(
     generatorButton,
     logoutButton
 ).forEach { button ->
-    actions.addView(
-        button,
-        LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply {
-            marginEnd = dp(4)
-        }
-    )
+    actions.addView(button, LinearLayout.LayoutParams(
+    ViewGroup.LayoutParams.MATCH_PARENT,
+    ViewGroup.LayoutParams.WRAP_CONTENT
+).apply {
+    bottomMargin = dp(6)
+})
 }
 
         studioActionsScroll.addView(actions)
@@ -702,8 +678,14 @@ listOf(
         sendVoiceNoteButton = Button(this)
         cancelVoiceNoteButton = Button(this)
 
-        setContentView(layout)
-        initializeTextToSpeech()
+        welcomeText.visibility = View.GONE
+chatScrollView.visibility = View.GONE
+studioComposer.visibility = View.GONE
+studioActionsScroll.visibility = View.GONE
+studioWebView.visibility = View.VISIBLE
+
+setContentView(layout)
+initializeTextToSpeech()
         
     }
 
