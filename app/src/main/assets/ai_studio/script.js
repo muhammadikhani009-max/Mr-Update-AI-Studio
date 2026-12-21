@@ -295,3 +295,26 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 });
+document.getElementById("voiceAssistant").addEventListener("click", () => {
+    if (window.AndroidBridge) {
+        AndroidBridge.startVoice();
+    }
+});
+
+document.getElementById("stopVoice").addEventListener("click", () => {
+    if (window.AndroidBridge) {
+        AndroidBridge.stopVoice();
+    }
+});
+
+document.getElementById("attachFile").addEventListener("click", () => {
+    if (window.AndroidBridge) {
+        AndroidBridge.openAttachment();
+    }
+});
+
+document.getElementById("studioSettings").addEventListener("click", () => {
+    if (window.AndroidBridge) {
+        AndroidBridge.openSettings();
+    }
+});
