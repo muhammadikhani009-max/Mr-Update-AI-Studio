@@ -285,61 +285,64 @@ document.getElementById("generateScript").addEventListener("click", () => {
 });
 });
 document.addEventListener("DOMContentLoaded", () => {
+
     const backToAssistant = document.getElementById("backToAssistant");
 
     if (backToAssistant) {
         backToAssistant.addEventListener("click", () => {
-            if (
-                window.AndroidBridge &&
-                typeof window.AndroidBridge.backToAssistant === "function"
-            ) {
-                window.AndroidBridge.backToAssistant();
+            if (window.AndroidBridge) {
+                AndroidBridge.backToAssistant();
             }
         });
     }
-});
-document.getElementById("voiceAssistant").addEventListener("click", () => {
-    if (window.AndroidBridge) {
-        AndroidBridge.startVoice();
+
+    const voiceAssistant = document.getElementById("voiceAssistant");
+    if (voiceAssistant) {
+        voiceAssistant.addEventListener("click", () => {
+            if (window.AndroidBridge) AndroidBridge.startVoice();
+        });
     }
-});
 
-document.getElementById("stopVoice").addEventListener("click", () => {
-    if (window.AndroidBridge) {
-        AndroidBridge.stopVoice();
+    const stopVoice = document.getElementById("stopVoice");
+    if (stopVoice) {
+        stopVoice.addEventListener("click", () => {
+            if (window.AndroidBridge) AndroidBridge.stopVoice();
+        });
     }
-});
 
-document.getElementById("attachFile").addEventListener("click", () => {
-    if (window.AndroidBridge) {
-        AndroidBridge.openAttachment();
+    const attachFile = document.getElementById("attachFile");
+    if (attachFile) {
+        attachFile.addEventListener("click", () => {
+            if (window.AndroidBridge) AndroidBridge.openAttachment();
+        });
     }
-});
 
-document.getElementById("studioSettings").addEventListener("click", () => {
-    if (window.AndroidBridge) {
-        AndroidBridge.openSettings();
+    const studioSettings = document.getElementById("studioSettings");
+    if (studioSettings) {
+        studioSettings.addEventListener("click", () => {
+            if (window.AndroidBridge) AndroidBridge.openSettings();
+        });
     }
+
+    const holdToRecord = document.getElementById("holdToRecord");
+
+    if (holdToRecord) {
+        holdToRecord.addEventListener("pointerdown", (event) => {
+            event.preventDefault();
+            if (window.AndroidBridge) AndroidBridge.startVoiceNote();
+        });
+
+        holdToRecord.addEventListener("pointerup", () => {
+            if (window.AndroidBridge) AndroidBridge.finishVoiceNote();
+        });
+
+        holdToRecord.addEventListener("pointercancel", () => {
+            if (window.AndroidBridge) AndroidBridge.finishVoiceNote();
+        });
+
+        holdToRecord.addEventListener("contextmenu", (event) => {
+            event.preventDefault();
+        });
+    }
+
 });
-const holdToRecord = document.getElementById("holdToRecord");
-
-if (holdToRecord) {
-    holdToRecord.addEventListener("pointerdown", (event) => {
-        event.preventDefault();
-        if (window.AndroidBridge) {
-            AndroidBridge.startVoiceNote();
-        }
-    });
-
-    holdToRecord.addEventListener("pointerup", () => {
-        if (window.AndroidBridge) {
-            AndroidBridge.finishVoiceNote();
-        }
-    });
-
-    holdToRecord.addEventListener("pointercancel", () => {
-        if (window.AndroidBridge) {
-            AndroidBridge.finishVoiceNote();
-        }
-    });
-}
