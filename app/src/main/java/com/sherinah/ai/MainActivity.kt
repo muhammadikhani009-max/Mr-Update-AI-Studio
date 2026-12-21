@@ -606,6 +606,7 @@ val generatorButton = Button(this).apply {
 
     setOnClickListener {
         stopVoiceSession()
+        header.visibility = View.GONE
 
         chatScrollView.visibility = View.GONE
         welcomeText.visibility = View.GONE
