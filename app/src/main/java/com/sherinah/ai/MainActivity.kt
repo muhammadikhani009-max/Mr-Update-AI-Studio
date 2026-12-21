@@ -476,24 +476,37 @@ studioWebView = WebView(this).apply {
     webViewClient = WebViewClient()
     webChromeClient = WebChromeClient()
 
-    addJavascriptInterface(object {
+    
+addJavascriptInterface(object {
 
-        @android.webkit.JavascriptInterface
-        fun sendChat(message: String) {
-            if (message.isBlank()) return
+    @android.webkit.JavascriptInterface
+    fun sendChat(message: String) {
+        if (message.isBlank()) return
 
-            sendMessageToAI(message) { reply ->
-                runOnUiThread {
-                    val safeReply = JSONObject.quote(reply)
-                    studioWebView.evaluateJavascript(
-                        "window.onStudioReply($safeReply)",
-                        null
-                    )
-                }
+        sendMessageToAI(message) { reply ->
+            runOnUiThread {
+                val safeReply = JSONObject.quote(reply)
+                studioWebView.evaluateJavascript(
+                    "window.onStudioReply($safeReply)",
+                    null
+                )
             }
         }
+    }
 
-    }, "AndroidBridge")
+    @android.webkit.JavascriptInterface
+    fun backToAssistant() {
+        runOnUiThread {
+            studioWebView.visibility = View.GONE
+            chatScrollView.visibility = View.VISIBLE
+            welcomeText.visibility = View.VISIBLE
+            studioComposer.visibility = View.VISIBLE
+            studioActionsScroll.visibility = View.VISIBLE
+        }
+    }
+
+}, "AndroidBridge")
+
 
     loadUrl("file:///android_asset/ai_studio/index.html")
     visibility = View.GONE
