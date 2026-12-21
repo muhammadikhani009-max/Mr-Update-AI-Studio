@@ -496,8 +496,7 @@ layout.addView(
     studioWebView,
     LinearLayout.LayoutParams(
         ViewGroup.LayoutParams.MATCH_PARENT,
-        0,
-        1f
+        ViewGroup.LayoutParams.MATCH_PARENT
     )
 )
 
@@ -681,7 +680,8 @@ listOf(
         sendVoiceNoteButton = Button(this)
         cancelVoiceNoteButton = Button(this)
 
-        welcomeText.visibility = View.GONE
+        header.visibility = View.GONE
+welcomeText.visibility = View.GONE
 chatScrollView.visibility = View.GONE
 studioComposer.visibility = View.GONE
 studioActionsScroll.visibility = View.GONE
