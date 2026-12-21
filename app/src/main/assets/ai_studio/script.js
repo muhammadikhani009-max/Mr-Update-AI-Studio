@@ -281,3 +281,15 @@ document.getElementById("generateScript").addEventListener("click", () => {
     );
 });
 });
+const backToAssistant = document.getElementById("backToAssistant");
+
+if (backToAssistant) {
+    backToAssistant.addEventListener("click", () => {
+        if (
+            window.AndroidBridge &&
+            typeof window.AndroidBridge.backToAssistant === "function"
+        ) {
+            window.AndroidBridge.backToAssistant();
+        }
+    });
+}
