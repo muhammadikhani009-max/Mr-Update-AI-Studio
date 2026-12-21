@@ -460,32 +460,26 @@ studioWebView = WebView(this).apply {
     webViewClient = WebViewClient()
     webChromeClient = WebChromeClient()
 
-    addJavascriptInterface(object {
-        @android.webkit.JavascriptInterface
-        fun getFirebaseToken(callback: String) {
-            val user = FirebaseAuth.getInstance().currentUser
+    
+addJavascriptInterface(object {
 
-            if (user == null) {
-                runOnUiThread {
-                    evaluateJavascript("$callback(null)", null)
-                }
-                return
-            }
+    @android.webkit.JavascriptInterface
+    fun sendChat(message: String) {
+        if (message.isBlank()) return
 
-            user.getIdToken(false).addOnCompleteListener { task ->
-                runOnUiThread {
-                    if (task.isSuccessful) {
-                        val token = JSONObject.quote(
-                            task.result?.token ?: ""
-                        )
-                        evaluateJavascript("$callback($token)", null)
-                    } else {
-                        evaluateJavascript("$callback(null)", null)
-                    }
-                }
+        sendMessageToAI(message) { reply ->
+            runOnUiThread {
+                val safeReply = JSONObject.quote(reply)
+                studioWebView.evaluateJavascript(
+                    "window.onStudioReply($safeReply)",
+                    null
+                )
             }
         }
-    }, "AndroidBridge")
+    }
+
+}, "AndroidBridge")
+
 
     loadUrl("file:///android_asset/ai_studio/index.html")
     visibility = View.GONE
@@ -2869,4 +2863,4 @@ override fun onActivityResult(
         return
     }
 }
-}
+} 
