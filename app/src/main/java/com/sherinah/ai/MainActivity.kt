@@ -60,7 +60,7 @@ class MainActivity : Activity() {
 private lateinit var studioWebView: WebView
 private lateinit var messageInput: EditText
 private lateinit var studioComposer: LinearLayout
-private lateinit var studioActionsScroll: HorizontalScrollView
+private lateinit var studioActionsScroll: LinearLayout
 
 private val executor = Executors.newSingleThreadExecutor()
 
@@ -474,15 +474,16 @@ addJavascriptInterface(object {
     }
 
     @android.webkit.JavascriptInterface
-    fun backToAssistant() {
-        runOnUiThread {
-            studioWebView.visibility = View.GONE
-            chatScrollView.visibility = View.VISIBLE
-            welcomeText.visibility = View.VISIBLE
-            studioComposer.visibility = View.VISIBLE
-            studioActionsScroll.visibility = View.VISIBLE
-        }
+fun backToAssistant() {
+    runOnUiThread {
+        header.visibility = View.VISIBLE
+        studioWebView.visibility = View.GONE
+        chatScrollView.visibility = View.VISIBLE
+        welcomeText.visibility = View.VISIBLE
+        studioComposer.visibility = View.VISIBLE
+        studioActionsScroll.visibility = View.VISIBLE
     }
+}
 
 }, "AndroidBridge")
 
@@ -570,8 +571,9 @@ layout.addView(
             }
         }
 
-         studioActionsScroll = HorizontalScrollView(this).apply {
-    isHorizontalScrollBarEnabled = false
+         studioActionsScroll = LinearLayout(this).apply {
+    orientation = LinearLayout.VERTICAL
+    setPadding(dp(8), dp(4), dp(8), dp(4))
 }
 
         val actions = LinearLayout(this).apply {
