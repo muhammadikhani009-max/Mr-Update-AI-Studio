@@ -319,11 +319,18 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const studioSettings = document.getElementById("studioSettings");
-    if (studioSettings) {
-        studioSettings.addEventListener("click", () => {
-            if (window.AndroidBridge) AndroidBridge.openSettings();
-        });
-    }
+if (studioSettings) {
+    studioSettings.addEventListener("click", () => {
+        if (window.AndroidBridge) AndroidBridge.openSettings();
+    });
+}
+
+const studioLogout = document.getElementById("studioLogout");
+if (studioLogout) {
+    studioLogout.addEventListener("click", () => {
+        if (window.AndroidBridge) AndroidBridge.logout();
+    });
+}
 
     const holdToRecord = document.getElementById("holdToRecord");
 
