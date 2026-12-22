@@ -362,7 +362,7 @@ setContentView(layout)
         val layout = createLayout()
 
         val header = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
+            orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
 
