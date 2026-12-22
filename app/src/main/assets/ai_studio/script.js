@@ -35,6 +35,8 @@ document.addEventListener("DOMContentLoaded", () => {
         sidebar.classList.remove("open");
     }
 
+    window.showPage = showPage;
+
     window.showStudioChat = function() {
         showPage("chat");
     };
