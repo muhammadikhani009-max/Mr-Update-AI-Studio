@@ -107,37 +107,39 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function renderHistory() {
-        const historyList = document.getElementById("historyList");
+    const historyList = document.getElementById("historyList");
 
-        const history = JSON.parse(
-            localStorage.getItem("mrUpdateHistory") || "[]"
-        );
+    if (!historyList) return;
 
-        if (history.length === 0) {
-            historyList.textContent = "No creations yet.";
-            return;
-        }
+    const history = JSON.parse(
+        localStorage.getItem("mrUpdateHistory") || "[]"
+    );
 
-        historyList.replaceChildren();
-
-        history.forEach(item => {
-            const entry = document.createElement("div");
-            entry.style.padding = "12px";
-            entry.style.borderBottom = "1px solid var(--border)";
-
-            const heading = document.createElement("strong");
-            heading.textContent = item.type;
-
-            const description = document.createElement("p");
-            description.textContent = item.prompt;
-
-            const status = document.createElement("small");
-            status.textContent = item.status + " • " + item.date;
-
-            entry.append(heading, description, status);
-            historyList.appendChild(entry);
-        });
+    if (history.length === 0) {
+        historyList.textContent = "No creations yet.";
+        return;
     }
+
+    historyList.replaceChildren();
+
+    history.forEach(item => {
+        const entry = document.createElement("div");
+        entry.style.padding = "12px";
+        entry.style.borderBottom = "1px solid var(--border)";
+
+        const heading = document.createElement("strong");
+        heading.textContent = item.type;
+
+        const description = document.createElement("p");
+        description.textContent = item.prompt;
+
+        const status = document.createElement("small");
+        status.textContent = item.status + " • " + item.date;
+
+        entry.append(heading, description, status);
+        historyList.appendChild(entry);
+    });
+}
 
     renderHistory();
 
@@ -187,30 +189,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     
-document.getElementById("sendChat").addEventListener("click", () => {
-    const input = document.getElementById("chatPrompt");
-    const prompt = input.value.trim();
 
-    if (!prompt) {
-        alert("Please enter a message.");
-        return;
-    }
-
-    if (
-        window.AndroidBridge &&
-        typeof window.AndroidBridge.sendChat === "function"
-    ) {
-        addStudioMessage("You", prompt, true);
-        input.value = "";
-
-        window.AndroidBridge.sendChat(prompt);
-    } else {
-        showBackendMessage(
-            "chatMessages",
-            "Android connection is not available."
-        );
-    }
-});
 
 window.onStudioReply = function(reply) {
     addStudioMessage("Ms.Update", reply, false);
@@ -285,72 +264,5 @@ document.getElementById("generateScript").addEventListener("click", () => {
     );
 });
 });
-document.addEventListener("DOMContentLoaded", () => {
 
-    const backToAssistant = document.getElementById("backToAssistant");
-
-    if (backToAssistant) {
-        backToAssistant.addEventListener("click", () => {
-            if (window.AndroidBridge) {
-                AndroidBridge.backToAssistant();
-            }
-        });
-    }
-
-    const voiceAssistant = document.getElementById("voiceAssistant");
-    if (voiceAssistant) {
-        voiceAssistant.addEventListener("click", () => {
-            if (window.AndroidBridge) AndroidBridge.startVoice();
-        });
-    }
-
-    const stopVoice = document.getElementById("stopVoice");
-    if (stopVoice) {
-        stopVoice.addEventListener("click", () => {
-            if (window.AndroidBridge) AndroidBridge.stopVoice();
-        });
-    }
-
-    const attachFile = document.getElementById("attachFile");
-    if (attachFile) {
-        attachFile.addEventListener("click", () => {
-            if (window.AndroidBridge) AndroidBridge.openAttachment();
-        });
-    }
-
-    const studioSettings = document.getElementById("studioSettings");
-if (studioSettings) {
-    studioSettings.addEventListener("click", () => {
-        if (window.AndroidBridge) AndroidBridge.openSettings();
-    });
-}
-
-const studioLogout = document.getElementById("studioLogout");
-if (studioLogout) {
-    studioLogout.addEventListener("click", () => {
-        if (window.AndroidBridge) AndroidBridge.logout();
-    });
-}
-
-    const holdToRecord = document.getElementById("holdToRecord");
-
-    if (holdToRecord) {
-        holdToRecord.addEventListener("pointerdown", (event) => {
-            event.preventDefault();
-            if (window.AndroidBridge) AndroidBridge.startVoiceNote();
-        });
-
-        holdToRecord.addEventListener("pointerup", () => {
-            if (window.AndroidBridge) AndroidBridge.finishVoiceNote();
-        });
-
-        holdToRecord.addEventListener("pointercancel", () => {
-            if (window.AndroidBridge) AndroidBridge.finishVoiceNote();
-        });
-
-        holdToRecord.addEventListener("contextmenu", (event) => {
-            event.preventDefault();
-        });
-    }
-
-});
+    
