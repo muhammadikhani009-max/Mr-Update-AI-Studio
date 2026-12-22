@@ -492,13 +492,21 @@ addJavascriptInterface(object {
             openAttachmentPicker()
         }
     }
-
-    @android.webkit.JavascriptInterface
-    fun openSettings() {
-        runOnUiThread {
-            showSettingsMenu()
-        }
+@android.webkit.JavascriptInterface
+fun openSettings() {
+    runOnUiThread {
+        showSettingsMenu()
     }
+}
+
+@android.webkit.JavascriptInterface
+fun logout() {
+    runOnUiThread {
+        stopVoiceSession()
+        auth.signOut()
+        showAuthScreen()
+    }
+}
     @android.webkit.JavascriptInterface
 fun startVoiceNote() {
     runOnUiThread {
@@ -641,23 +649,7 @@ layout.addView(
             isAllCaps = false
         }
         
-val generatorButton = Button(this).apply {
-    text = "🎨 AI Studio"
-    isAllCaps = false
 
-    setOnClickListener {
-        stopVoiceSession()
-        header.visibility = View.GONE
-
-        chatScrollView.visibility = View.GONE
-        welcomeText.visibility = View.GONE
-
-        studioComposer.visibility = View.GONE
-studioActionsScroll.visibility = View.GONE
-
-        studioWebView.visibility = View.VISIBLE
-    }
-}
 
 listOf(
     voiceButton,
@@ -720,22 +712,17 @@ listOf(
         sendVoiceNoteButton = Button(this)
         cancelVoiceNoteButton = Button(this)
 
-        header.visibility = View.GONE
-welcomeText.visibility = View.GONE
-chatScrollView.visibility = View.GONE
-studioComposer.visibility = View.GONE
-studioActionsScroll.visibility = View.GONE
-studioWebView.visibility = View.VISIBLE
+        header.visibility = View.VISIBLE
+welcomeText.visibility = View.VISIBLE
+chatScrollView.visibility = View.VISIBLE
+studioComposer.visibility = View.VISIBLE
+studioActionsScroll.visibility = View.VISIBLE
+studioWebView.visibility = View.GONE
 
 setContentView(layout)
 initializeTextToSpeech()
-        
+
     }
-
-   
-
-
-
 private fun loadSubscriptionStatus(
     onResult: (JSONObject?) -> Unit
 ) {
@@ -2924,13 +2911,10 @@ override fun onBackPressed() {
     if (::studioWebView.isInitialized &&
         studioWebView.visibility == View.VISIBLE
     ) {
-        studioWebView.visibility = View.GONE
-
-        chatScrollView.visibility = View.VISIBLE
-        welcomeText.visibility = View.VISIBLE
-
-        studioComposer.visibility = View.VISIBLE
-        studioActionsScroll.visibility = View.VISIBLE
+        studioWebView.evaluateJavascript(
+            "window.showStudioChat()",
+            null
+        )
     } else {
         super.onBackPressed()
     }
