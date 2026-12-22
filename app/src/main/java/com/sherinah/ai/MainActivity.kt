@@ -2494,8 +2494,28 @@ private fun generateImage(prompt: String, onComplete: () -> Unit) {
                                 ViewGroup.LayoutParams.WRAP_CONTENT
                             )
                         )
+                        chatMessagesLayout.addView(
+                            Button(this).apply {
+                                text = "⬇️ Download"
+                                isAllCaps = false
+                                setOnClickListener {
+                                    imageToSave = bitmap
+                                    startActivityForResult(
+                                        Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                                            addCategory(Intent.CATEGORY_OPENABLE)
+                                            type = "image/jpeg"
+                                            putExtra(
+                                                Intent.EXTRA_TITLE,
+                                                "mr-update-${System.currentTimeMillis()}.jpg"
+                                            )
+                                        },
+                                        7001
+                                    )
+                                }
+                            }
+                        )
                         chatScrollView.post { chatScrollView.fullScroll(View.FOCUS_DOWN) }
-                        welcomeText.text = "Press and hold the picture to save it"
+                        welcomeText.text = "Ready"
                         onComplete()
                     }
                 }
