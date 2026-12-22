@@ -642,28 +642,28 @@ layout.addView(
 }
 
         val actions = LinearLayout(this).apply {
-    orientation = LinearLayout.VERTICAL
+    orientation = LinearLayout.HORIZONTAL
     gravity = Gravity.CENTER_HORIZONTAL
 }
 
         voiceButton = Button(this).apply {
-            text = "🎤 Voice Assistant"
+            text = "🎤"
             isAllCaps = false
         }
 
         stopVoiceButton = Button(this).apply {
-            text = "⏹ Stop Listening"
+            text = "⏹"
             isAllCaps = false
             visibility = View.GONE
         }
 
         recordVoiceNoteButton = Button(this).apply {
-            text = "🎙 Hold to Record"
+            text = "🎙"
             isAllCaps = false
         }
 
         val logoutButton = Button(this).apply {
-            text = "Logout"
+            text = "🚪"
             isAllCaps = false
         }
         
@@ -675,15 +675,19 @@ listOf(
     recordVoiceNoteButton,
     logoutButton
 ).forEach { button ->
-    actions.addView(button, LinearLayout.LayoutParams(
-    ViewGroup.LayoutParams.MATCH_PARENT,
-    ViewGroup.LayoutParams.WRAP_CONTENT
-).apply {
-    bottomMargin = dp(6)
-})
+    actions.addView(
+        button,
+        LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+    )
 }
 
-        studioActionsScroll.addView(actions)
+        studioActionsScroll.addView(
+            actions,
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        )
         layout.addView(
     studioActionsScroll,
             LinearLayout.LayoutParams(
@@ -736,7 +740,7 @@ studioComposer.visibility = View.VISIBLE
 studioActionsScroll.visibility = View.VISIBLE
 studioWebView.visibility = View.GONE
 
-// Symbol-only feature buttons at the bottom of the chat screen
+// Feature buttons below the welcome text
                 fun applyTheme() {
             val dark = studioPrefs.getBoolean("dark", false)
             val background = if (dark) Color.rgb(18, 24, 38) else Color.WHITE
@@ -783,21 +787,17 @@ studioWebView.visibility = View.GONE
         }
 
         listOf(
-            "chat" to "💬",
-            "image" to "🖼️",
-            "video" to "🎬",
-            "image-video" to "🎞️",
-            "scripts" to "✍️",
-            "upload" to "📤",
-            "settings" to "⚙️"
+            "chat" to "💬 Chat",
+            "image" to "🖼️ Image",
+            "video" to "🎬 Video",
+            "image-video" to "🎞️ Image to Video",
+            "scripts" to "✍️ Scripts",
+            "upload" to "📤 Upload",
+            "settings" to "⚙️ Settings"
         ).forEach { (page, symbol) ->
             val button = Button(this).apply {
                 text = symbol
-                textSize = 18f
-                minWidth = 0
-                minimumWidth = 0
-                setPadding(0, 0, 0, 0)
-                contentDescription = page
+                isAllCaps = false
                 setOnClickListener {
                     when (page) {
                         "upload" -> openAttachmentPicker()
@@ -816,13 +816,13 @@ studioWebView.visibility = View.GONE
                     }
                 }
             }
-            tabs.addView(
-                button,
-                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-            )
+            tabs.addView(button)
         }
 
-        layout.addView(tabs)
+        layout.addView(
+            HorizontalScrollView(this).apply { addView(tabs) },
+            layout.indexOfChild(welcomeText) + 1
+        )
         applyTheme()
 
 setContentView(layout)
@@ -1809,7 +1809,7 @@ private fun startVoiceNoteRecording() {
         }
 
         voiceNoteRecording = true
-        recordVoiceNoteButton.text = "🔴 Recording... Release to Send"
+        recordVoiceNoteButton.text = "🔴"
         recordVoiceNoteButton.isEnabled = true
 
         welcomeText.text =
@@ -1857,7 +1857,7 @@ private fun startVoiceNoteRecording() {
 
         voiceNoteRecorder = null
         recordVoiceNoteButton.isEnabled = true
-        recordVoiceNoteButton.text = "🎙 Hold to Record Voice Note"
+        recordVoiceNoteButton.text = "🎙"
 
         showMessage(
             e.localizedMessage ?: "Could not start voice-note recording."
@@ -1891,7 +1891,7 @@ private fun startVoiceNoteRecording() {
 
     voiceNoteThread = null
 
-    recordVoiceNoteButton.text = "🎙 Hold to Record Voice Note"
+    recordVoiceNoteButton.text = "🎙"
 
     if (!showPreview) {
         synchronized(voiceNoteAudio) {
@@ -2102,7 +2102,7 @@ private fun transcribeVoiceNoteAudio(pcmAudio: ByteArray) {
             sendVoiceNoteButton.isEnabled = true
             cancelVoiceNoteButton.isEnabled = true
             recordVoiceNoteButton.isEnabled = true
-            recordVoiceNoteButton.text = "🎙 Hold to Record Voice Note"
+            recordVoiceNoteButton.text = "🎙"
         }
     }
 
