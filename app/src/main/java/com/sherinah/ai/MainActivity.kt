@@ -629,9 +629,15 @@ layout.addView(
             if (message.isNotEmpty()) {
                 sendButton.isEnabled = false
                 messageInput.text.clear()
-                val request = buildRequest(message)
-                sendMessageToAI(request) { _ ->
-                    sendButton.isEnabled = true
+                if (mode == "image") {
+                    val style = studioPrefs.getString("style", "Realistic")
+                    generateImage("$message, $style style") {
+                        sendButton.isEnabled = true
+                    }
+                } else {
+                    sendMessageToAI(buildRequest(message)) { _ ->
+                        sendButton.isEnabled = true
+                    }
                 }
             }
         }
@@ -2407,6 +2413,84 @@ private fun stopAudioCapture() {
     }
 
    
+private fun generateImage(prompt: String, onComplete: () -> Unit) {
+    addChatBubble("You", prompt, true)
+    welcomeText.text = "Creating your image..."
+
+    fun fail(text: String) {
+        runOnUiThread {
+            showMessage(text)
+            welcomeText.text = "Ready"
+            onComplete()
+        }
+    }
+
+    val user = auth.currentUser
+    if (user == null) {
+        fail("Please log in again.")
+        return
+    }
+
+    user.getIdToken(false).addOnCompleteListener { task ->
+        val token = if (task.isSuccessful) task.result?.token else null
+        if (token == null) {
+            fail("Could not verify your login.")
+            return@addOnCompleteListener
+        }
+
+        executor.execute {
+            var connection: HttpURLConnection? = null
+            try {
+                connection = URL("https://mr-update-assistant-ai.onrender.com/image")
+                    .openConnection() as HttpURLConnection
+                connection.requestMethod = "POST"
+                connection.connectTimeout = 60000
+                connection.readTimeout = 90000
+                connection.doOutput = true
+                connection.setRequestProperty("Content-Type", "application/json")
+                connection.setRequestProperty("Authorization", "Bearer $token")
+                connection.outputStream.use {
+                    it.write(JSONObject().put("prompt", prompt).toString().toByteArray(Charsets.UTF_8))
+                }
+
+                val ok = connection.responseCode in 200..299
+                val stream = if (ok) connection.inputStream else connection.errorStream
+                val body = stream?.bufferedReader()?.use { it.readText() } ?: ""
+
+                if (!ok) {
+                    fail(JSONObject(body).optString("detail", "Image request failed."))
+                } else {
+                    val bytes = android.util.Base64.decode(
+                        JSONObject(body).getString("image"),
+                        android.util.Base64.DEFAULT
+                    )
+                    val bitmap = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+
+                    runOnUiThread {
+                        chatMessagesLayout.addView(
+                            ImageView(this).apply {
+                                setImageBitmap(bitmap)
+                                adjustViewBounds = true
+                            },
+                            LinearLayout.LayoutParams(
+                                ViewGroup.LayoutParams.MATCH_PARENT,
+                                ViewGroup.LayoutParams.WRAP_CONTENT
+                            )
+                        )
+                        chatScrollView.post { chatScrollView.fullScroll(View.FOCUS_DOWN) }
+                        welcomeText.text = "Ready"
+                        onComplete()
+                    }
+                }
+            } catch (e: Exception) {
+                fail("Could not get the image. Try again.")
+            } finally {
+                connection?.disconnect()
+            }
+        }
+    }
+}
+
 private fun sendMessageToAI(
     message: String,
     onComplete: (String) -> Unit
