@@ -417,7 +417,8 @@ setContentView(layout)
             )
         )
 
-        // Chat and AI Studio tabs, all on one screen
+        // Feature buttons, all on the chat screen
+        var scriptMode = false
         val tabs = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
         }
@@ -435,18 +436,17 @@ setContentView(layout)
                 text = label
                 isAllCaps = false
                 setOnClickListener {
-                    val chat = page == "chat"
-                    val chatViews = if (chat) View.VISIBLE else View.GONE
+                    // Everything stays on the chat screen
+                    scriptMode = page == "scripts"
+                    messageInput.hint =
+                        if (scriptMode) "Script topic..." else "Type your message..."
 
-                    welcomeText.visibility = chatViews
-                    chatScrollView.visibility = chatViews
-                    studioComposer.visibility = chatViews
-                    studioActionsScroll.visibility = chatViews
-                    studioWebView.visibility = if (chat) View.GONE else View.VISIBLE
-
-                    if (!chat) {
-                        stopVoiceSession()
-                        studioWebView.evaluateJavascript("window.showPage('$page')", null)
+                    when (page) {
+                        "scripts" -> showMessage("Type your topic, then tap Send.")
+                        "upload" -> openAttachmentPicker()
+                        "settings" -> showSettingsMenu()
+                        "image", "video", "image-video" ->
+                            showMessage("This feature is not connected to the server yet.")
                     }
                 }
             })
@@ -650,7 +650,9 @@ layout.addView(
             if (message.isNotEmpty()) {
                 sendButton.isEnabled = false
                 messageInput.text.clear()
-                sendMessageToAI(message) { _ ->
+                val request =
+                    if (scriptMode) "Write a video script about: $message" else message
+                sendMessageToAI(request) { _ ->
                     sendButton.isEnabled = true
                 }
             }
