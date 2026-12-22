@@ -1567,7 +1567,7 @@ private fun startAudioCapture() {
             var silenceDuration = 0
             var speechDuration = 0
 
-            val silenceLimit = 900
+            val silenceLimit = 700
             val minimumSpeechDuration = 350
             val maximumSpeechDuration = 12000
             val volumeThreshold = 650.0
@@ -1603,7 +1603,7 @@ private fun startAudioCapture() {
                         speechStarted && silenceDuration >= silenceLimit
 
                     val reachedMaximum =
-                        speechStarted && speechDuration >= maximumSpeechDuration
+                        speechStarted && speechBuffer.size() >= maximumSpeechDuration * 32
 
                     if (reachedSilence || reachedMaximum) {
                         val recordedSpeech = speechBuffer.toByteArray()
@@ -2092,6 +2092,7 @@ private fun transcribeVoiceSegment(pcmAudio: ByteArray) {
 
     voiceSegmentUploading = true
     voiceProcessing = true
+    mainHandler.post { welcomeText.text = "Got it. Processing your speech..." }
 
     val user = auth.currentUser
     if (user == null) {
