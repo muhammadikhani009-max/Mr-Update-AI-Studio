@@ -566,6 +566,49 @@ SUPPORTED_STT_LANGUAGES = {
 }
 
 
+image_usage = {}
+
+
+class ImageRequest(BaseModel):
+    prompt: str = Field(min_length=1, max_length=2000)
+
+
+@app.post("/image")
+def create_image(
+    request: ImageRequest,
+    customer: Customer = Depends(current_customer)
+):
+    check_active_subscription(customer)
+
+    account_id = os.getenv("CLOUDFLARE_ACCOUNT_ID")
+    api_token = os.getenv("CLOUDFLARE_API_TOKEN")
+    if not account_id or not api_token:
+        raise HTTPException(503, "Image generation is not set up.")
+
+    # Simple daily limit per user (resets if the server restarts)
+    today = utc_now().date()
+    day, used = image_usage.get(customer.uid, (today, 0))
+    if day != today:
+        used = 0
+    if used >= int(os.getenv("IMAGE_DAILY_LIMIT", "10")):
+        raise HTTPException(429, "Daily image limit reached.")
+    image_usage[customer.uid] = (today, used + 1)
+
+    try:
+        response = httpx.post(
+            "https://api.cloudflare.com/client/v4/accounts/"
+            f"{account_id}/ai/run/@cf/black-forest-labs/flux-1-schnell",
+            headers={"Authorization": f"Bearer {api_token}"},
+            json={"prompt": request.prompt, "steps": 4},
+            timeout=60
+        )
+        response.raise_for_status()
+        return {"image": response.json()["result"]["image"]}
+    except Exception:
+        logging.exception("Image generation failed")
+        raise HTTPException(502, "Could not create the image. Try again.")
+
+
 @app.post("/speech/transcribe")
 async def transcribe_speech(
     file: UploadFile = File(...),
