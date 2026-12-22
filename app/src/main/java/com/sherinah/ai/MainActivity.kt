@@ -417,6 +417,43 @@ setContentView(layout)
             )
         )
 
+        // Chat and AI Studio tabs, all on one screen
+        val tabs = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+        }
+
+        listOf(
+            "chat" to "💬 Chat",
+            "image" to "🖼️ Image",
+            "video" to "🎬 Video",
+            "image-video" to "🎞️ Image to Video",
+            "scripts" to "✍️ Scripts",
+            "upload" to "📤 Upload",
+            "settings" to "⚙️ Settings"
+        ).forEach { (page, label) ->
+            tabs.addView(Button(this).apply {
+                text = label
+                isAllCaps = false
+                setOnClickListener {
+                    val chat = page == "chat"
+                    val chatViews = if (chat) View.VISIBLE else View.GONE
+
+                    welcomeText.visibility = chatViews
+                    chatScrollView.visibility = chatViews
+                    studioComposer.visibility = chatViews
+                    studioActionsScroll.visibility = chatViews
+                    studioWebView.visibility = if (chat) View.GONE else View.VISIBLE
+
+                    if (!chat) {
+                        stopVoiceSession()
+                        studioWebView.evaluateJavascript("window.showPage('$page')", null)
+                    }
+                }
+            })
+        }
+
+        layout.addView(HorizontalScrollView(this).apply { addView(tabs) })
+
         chatScrollView = ScrollView(this).apply {
             isFillViewport = true
             setBackgroundColor(Color.WHITE)
@@ -544,7 +581,8 @@ layout.addView(
     studioWebView,
     LinearLayout.LayoutParams(
         ViewGroup.LayoutParams.MATCH_PARENT,
-        ViewGroup.LayoutParams.MATCH_PARENT
+        0,
+        1f
     )
 )
 
@@ -648,6 +686,9 @@ layout.addView(
             text = "Logout"
             isAllCaps = false
         }
+        
+
+
 listOf(
     voiceButton,
     stopVoiceButton,
