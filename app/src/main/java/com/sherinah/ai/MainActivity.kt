@@ -361,6 +361,22 @@ setContentView(layout)
         stopVoiceSession()
         val layout = createLayout()
 
+        var mode = "chat"
+        val studioPrefs = getSharedPreferences("studio_settings", MODE_PRIVATE)
+
+        fun buildRequest(topic: String): String {
+            val style = studioPrefs.getString("style", "Realistic")
+            val ratio = studioPrefs.getString("ratio", "1:1")
+            val length = studioPrefs.getString("length", "15 seconds")
+            return when (mode) {
+                "image" -> "Write a detailed image generation prompt ($style style, $ratio) for: $topic"
+                "video" -> "Write a video storyboard ($style style, $ratio, $length) for: $topic"
+                "image-video" -> "Write an image-to-video motion prompt ($ratio, $length) for: $topic"
+                "scripts" -> "Write a video script ($length) about: $topic"
+                else -> topic
+            }
+        }
+
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -416,43 +432,6 @@ setContentView(layout)
                 ViewGroup.LayoutParams.WRAP_CONTENT
             )
         )
-
-        // Feature buttons, all on the chat screen
-        var scriptMode = false
-        val tabs = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-        }
-
-        listOf(
-            "chat" to "💬 Chat",
-            "image" to "🖼️ Image",
-            "video" to "🎬 Video",
-            "image-video" to "🎞️ Image to Video",
-            "scripts" to "✍️ Scripts",
-            "upload" to "📤 Upload",
-            "settings" to "⚙️ Settings"
-        ).forEach { (page, label) ->
-            tabs.addView(Button(this).apply {
-                text = label
-                isAllCaps = false
-                setOnClickListener {
-                    // Everything stays on the chat screen
-                    scriptMode = page == "scripts"
-                    messageInput.hint =
-                        if (scriptMode) "Script topic..." else "Type your message..."
-
-                    when (page) {
-                        "scripts" -> showMessage("Type your topic, then tap Send.")
-                        "upload" -> openAttachmentPicker()
-                        "settings" -> showSettingsMenu()
-                        "image", "video", "image-video" ->
-                            showMessage("This feature is not connected to the server yet.")
-                    }
-                }
-            })
-        }
-
-        layout.addView(HorizontalScrollView(this).apply { addView(tabs) })
 
         chatScrollView = ScrollView(this).apply {
             isFillViewport = true
@@ -650,8 +629,7 @@ layout.addView(
             if (message.isNotEmpty()) {
                 sendButton.isEnabled = false
                 messageInput.text.clear()
-                val request =
-                    if (scriptMode) "Write a video script about: $message" else message
+                val request = buildRequest(message)
                 sendMessageToAI(request) { _ ->
                     sendButton.isEnabled = true
                 }
@@ -757,6 +735,95 @@ chatScrollView.visibility = View.VISIBLE
 studioComposer.visibility = View.VISIBLE
 studioActionsScroll.visibility = View.VISIBLE
 studioWebView.visibility = View.GONE
+
+// Symbol-only feature buttons at the bottom of the chat screen
+                fun applyTheme() {
+            val dark = studioPrefs.getBoolean("dark", false)
+            val background = if (dark) Color.rgb(18, 24, 38) else Color.WHITE
+            layout.setBackgroundColor(background)
+            chatScrollView.setBackgroundColor(background)
+            title.setTextColor(if (dark) Color.WHITE else Color.BLACK)
+            welcomeText.setTextColor(if (dark) Color.LTGRAY else Color.DKGRAY)
+        }
+
+        fun choose(heading: String, key: String, options: Array<String>) {
+            android.app.AlertDialog.Builder(this)
+                .setTitle(heading)
+                .setItems(options) { _, index ->
+                    studioPrefs.edit().putString(key, options[index]).apply()
+                    applyTheme()
+                }
+                .show()
+        }
+
+        fun showStudioSettings() {
+            val items = arrayOf("Light or dark theme", "Image style", "Aspect ratio", "Video length")
+            android.app.AlertDialog.Builder(this)
+                .setTitle("Studio settings")
+                .setItems(items) { _, index ->
+                    when (index) {
+                        0 -> {
+                            val dark = studioPrefs.getBoolean("dark", false)
+                            studioPrefs.edit().putBoolean("dark", !dark).apply()
+                            applyTheme()
+                        }
+                        1 -> choose("Image style", "style",
+                            arrayOf("Realistic", "Cartoon", "3D", "Poster"))
+                        2 -> choose("Aspect ratio", "ratio",
+                            arrayOf("1:1", "9:16", "16:9"))
+                        3 -> choose("Video length", "length",
+                            arrayOf("5 seconds", "15 seconds", "30 seconds", "60 seconds"))
+                    }
+                }
+                .show()
+        }
+
+        val tabs = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+        }
+
+        listOf(
+            "chat" to "💬",
+            "image" to "🖼️",
+            "video" to "🎬",
+            "image-video" to "🎞️",
+            "scripts" to "✍️",
+            "upload" to "📤",
+            "settings" to "⚙️"
+        ).forEach { (page, symbol) ->
+            val button = Button(this).apply {
+                text = symbol
+                textSize = 18f
+                minWidth = 0
+                minimumWidth = 0
+                setPadding(0, 0, 0, 0)
+                contentDescription = page
+                setOnClickListener {
+                    when (page) {
+                        "upload" -> openAttachmentPicker()
+                        "settings" -> showStudioSettings()
+                        else -> {
+                            mode = page
+                            messageInput.hint = when (page) {
+                                "image" -> "Describe your image..."
+                                "video" -> "Describe your video..."
+                                "image-video" -> "Describe the motion..."
+                                "scripts" -> "Script topic..."
+                                else -> "Type your message..."
+                            }
+                            showMessage(messageInput.hint.toString())
+                        }
+                    }
+                }
+            }
+            tabs.addView(
+                button,
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            )
+        }
+
+        layout.addView(tabs)
+        applyTheme()
 
 setContentView(layout)
 initializeTextToSpeech()
