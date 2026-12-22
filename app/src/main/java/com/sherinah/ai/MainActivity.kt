@@ -26,9 +26,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.*
-import android.webkit.WebView
-import android.webkit.WebViewClient
-import android.webkit.WebChromeClient
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import org.json.JSONObject
@@ -59,7 +56,6 @@ private var imageToSave: android.graphics.Bitmap? = null
 
     
     private lateinit var auth: FirebaseAuth
-private lateinit var studioWebView: WebView
 private lateinit var messageInput: EditText
 private lateinit var studioComposer: LinearLayout
 private lateinit var studioActionsScroll: LinearLayout
@@ -109,7 +105,6 @@ private var gainControl: AutomaticGainControl? = null
 @Volatile private var voiceNoteRecording = false
 @Volatile private var voiceNoteRecorder: AudioRecord? = null
 @Volatile private var voiceNoteThread: Thread? = null
-private val voiceNoteSegments = mutableListOf<String>()
 private val voiceNoteAudio = ByteArrayOutputStream()
 private var pendingVoiceNoteText = ""
 
@@ -465,108 +460,6 @@ setContentView(layout)
         addChatBubble("Ms.Update", "Hello! How can I help you today?", false)
         
 
-studioWebView = WebView(this).apply {
-    settings.javaScriptEnabled = true
-    settings.domStorageEnabled = true
-    settings.allowFileAccess = true
-
-    webViewClient = WebViewClient()
-    webChromeClient = WebChromeClient()
-
-    
-addJavascriptInterface(object {
-
-    @android.webkit.JavascriptInterface
-    fun sendChat(message: String) {
-        if (message.isBlank()) return
-
-        sendMessageToAI(message) { reply ->
-            runOnUiThread {
-                val safeReply = JSONObject.quote(reply)
-                studioWebView.evaluateJavascript(
-                    "window.onStudioReply($safeReply)",
-                    null
-                )
-            }
-        }
-    }
-        @android.webkit.JavascriptInterface
-    fun startVoice() {
-        runOnUiThread {
-            startVoiceSession()
-        }
-    }
-
-    @android.webkit.JavascriptInterface
-    fun stopVoice() {
-        runOnUiThread {
-            stopVoiceSession()
-        }
-    }
-
-    @android.webkit.JavascriptInterface
-    fun openAttachment() {
-        runOnUiThread {
-            openAttachmentPicker()
-        }
-    }
-@android.webkit.JavascriptInterface
-fun openSettings() {
-    runOnUiThread {
-        showSettingsMenu()
-    }
-}
-
-@android.webkit.JavascriptInterface
-fun logout() {
-    runOnUiThread {
-        stopVoiceSession()
-        auth.signOut()
-        showAuthScreen()
-    }
-}
-    @android.webkit.JavascriptInterface
-fun startVoiceNote() {
-    runOnUiThread {
-        startVoiceNoteRecording()
-    }
-}
-
-@android.webkit.JavascriptInterface
-fun finishVoiceNote() {
-    runOnUiThread {
-        if (voiceNoteRecording) {
-            finishVoiceNoteRecording(true)
-        }
-    }
-}
-
-    @android.webkit.JavascriptInterface
-fun backToAssistant() {
-    runOnUiThread {
-        studioWebView.evaluateJavascript(
-            "window.showStudioChat()",
-            null
-        )
-    }
-}
-
-}, "AndroidBridge")
-
-
-    loadUrl("file:///android_asset/ai_studio/index.html")
-    visibility = View.GONE
-}
-
-layout.addView(
-    studioWebView,
-    LinearLayout.LayoutParams(
-        ViewGroup.LayoutParams.MATCH_PARENT,
-        0,
-        1f
-    )
-)
-
         studioComposer = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -746,7 +639,6 @@ welcomeText.visibility = View.VISIBLE
 chatScrollView.visibility = View.VISIBLE
 studioComposer.visibility = View.VISIBLE
 studioActionsScroll.visibility = View.VISIBLE
-studioWebView.visibility = View.GONE
 
 // Feature buttons below the welcome text
                 fun applyTheme() {
@@ -2474,18 +2366,7 @@ private fun generateImage(prompt: String, onComplete: () -> Unit) {
                                 setImageBitmap(bitmap)
                                 adjustViewBounds = true
                                 setOnLongClickListener {
-                                    imageToSave = bitmap
-                                    startActivityForResult(
-                                        Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
-                                            addCategory(Intent.CATEGORY_OPENABLE)
-                                            type = "image/jpeg"
-                                            putExtra(
-                                                Intent.EXTRA_TITLE,
-                                                "mr-update-${System.currentTimeMillis()}.jpg"
-                                            )
-                                        },
-                                        7001
-                                    )
+                                    saveImage(bitmap)
                                     true
                                 }
                             },
@@ -2498,20 +2379,7 @@ private fun generateImage(prompt: String, onComplete: () -> Unit) {
                             Button(this).apply {
                                 text = "⬇️ Download"
                                 isAllCaps = false
-                                setOnClickListener {
-                                    imageToSave = bitmap
-                                    startActivityForResult(
-                                        Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
-                                            addCategory(Intent.CATEGORY_OPENABLE)
-                                            type = "image/jpeg"
-                                            putExtra(
-                                                Intent.EXTRA_TITLE,
-                                                "mr-update-${System.currentTimeMillis()}.jpg"
-                                            )
-                                        },
-                                        7001
-                                    )
-                                }
+                                setOnClickListener { saveImage(bitmap) }
                             }
                         )
                         chatScrollView.post { chatScrollView.fullScroll(View.FOCUS_DOWN) }
@@ -2526,6 +2394,18 @@ private fun generateImage(prompt: String, onComplete: () -> Unit) {
             }
         }
     }
+}
+
+private fun saveImage(bitmap: android.graphics.Bitmap) {
+    imageToSave = bitmap
+    startActivityForResult(
+        Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "image/jpeg"
+            putExtra(Intent.EXTRA_TITLE, "mr-update-${System.currentTimeMillis()}.jpg")
+        },
+        7001
+    )
 }
 
 private fun sendMessageToAI(
@@ -3146,18 +3026,6 @@ override fun onActivityResult(
         val uri = data?.data ?: return
         sendAttachmentToAI(uri)
         return
-    }
-}
-override fun onBackPressed() {
-    if (::studioWebView.isInitialized &&
-        studioWebView.visibility == View.VISIBLE
-    ) {
-        studioWebView.evaluateJavascript(
-            "window.showStudioChat()",
-            null
-        )
-    } else {
-        super.onBackPressed()
     }
 }
 }
