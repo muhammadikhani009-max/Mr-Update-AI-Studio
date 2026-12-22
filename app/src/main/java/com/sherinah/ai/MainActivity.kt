@@ -648,14 +648,10 @@ layout.addView(
             text = "Logout"
             isAllCaps = false
         }
-        
-
-
 listOf(
     voiceButton,
     stopVoiceButton,
     recordVoiceNoteButton,
-    generatorButton,
     logoutButton
 ).forEach { button ->
     actions.addView(button, LinearLayout.LayoutParams(
