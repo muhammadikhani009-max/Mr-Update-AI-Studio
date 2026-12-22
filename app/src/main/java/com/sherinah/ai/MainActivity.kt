@@ -87,6 +87,7 @@ private var selectedVoiceLanguage = "eng"
 private var permanentOwnerAccess = false
 
     @Volatile private var ttsSpeaking = false
+    @Volatile private var sendNow = false
     @Volatile private var voiceActive = false
     @Volatile private var voiceProcessing = false
     @Volatile private var interruptionDetected = false
@@ -597,7 +598,9 @@ listOf(
             )
         )
 
-        voiceButton.setOnClickListener { startVoiceSession() }
+        voiceButton.setOnClickListener {
+            if (voiceActive) sendNow = true else startVoiceSession()
+        }
 
         stopVoiceButton.setOnClickListener {
             stopVoiceSession()
@@ -1489,10 +1492,10 @@ private fun chooseVoiceLanguage(onSelected: () -> Unit) {
         voiceActive = true
         voiceProcessing = false
         interruptionDetected = false
-        voiceButton.isEnabled = false
+        sendNow = false
         stopVoiceButton.visibility = View.VISIBLE
 
-        welcomeText.text = "Ms.Update is listening. Speak now."
+        welcomeText.text = "Listening. Speak, then tap 🎤 to send."
 
         startAudioCapture()
     }
@@ -1595,7 +1598,7 @@ private fun startAudioCapture() {
                         else noiseFloor + (volume - noiseFloor) * 0.005
                     val volumeThreshold = maxOf(650.0, noiseFloor * 2.0)
 
-                    if (volume >= volumeThreshold) {
+                    if (volume >= volumeThreshold || sendNow) {
                         speechStarted = true
                         silenceDuration = 0
                         speechDuration += frameDuration
@@ -1611,7 +1614,10 @@ private fun startAudioCapture() {
                     val reachedMaximum =
                         speechStarted && speechBuffer.size() >= maximumSpeechDuration * 32
 
-                    if (reachedSilence || reachedMaximum) {
+                    val tappedSend = sendNow && speechBuffer.size() > 0
+                    if (tappedSend) sendNow = false
+
+                    if (reachedSilence || reachedMaximum || tappedSend) {
                         val recordedSpeech = speechBuffer.toByteArray()
 
                         speechBuffer.reset()
@@ -1998,7 +2004,13 @@ private fun transcribeVoiceNoteAudio(pcmAudio: ByteArray) {
 
         welcomeText.text = "Sending your voice note to Ms.Update..."
 
-        sendMessageToAI(message) { _ ->
+        sendMessageToAI(message) { reply ->
+            textToSpeech?.speak(
+                reply.take(3900),
+                TextToSpeech.QUEUE_FLUSH,
+                null,
+                "VOICE_NOTE"
+            )
             pendingVoiceNoteText = ""
 
             voiceNotePreview.visibility = View.GONE
@@ -2252,12 +2264,17 @@ private fun sendVoiceMessage(message: String) {
 
         welcomeText.text = "Ms.Update is speaking..."
 
-        textToSpeech?.speak(
-            reply,
+        val result = textToSpeech?.speak(
+            reply.take(3900),
             TextToSpeech.QUEUE_FLUSH,
             null,
             "SHERINAH_REPLY"
         )
+
+        if (result == TextToSpeech.ERROR) {
+            voiceProcessing = false
+            showMessage("Your phone could not speak the reply.")
+        }
     }
 
     
