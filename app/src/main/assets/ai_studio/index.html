@@ -49,7 +49,7 @@
             <div id="chatMessages" class="workspace"></div>
 
             <div class="input-area">
-    <textarea id="chatPrompt" placeholder="Ask Ms.Update anything..."></textarea>
+    <textarea id=EditTextmpt" placeholder="Ask Ms.Update anything..."></textarea>
     <button id="sendChat">Send</button>
 </div>
 
@@ -59,6 +59,7 @@
     <button id="holdToRecord">🎙 Hold to Record</button>
     <button id="attachFile">＋ Attach File</button>
     <button id="studioSettings">⚙ Settings</button>
+    <button id="studioLogout">🚪 Logout</button>
 </div>
         </section>
 
@@ -104,18 +105,13 @@
         </section>
 
         <section id="upload" class="page">
-            <h1>Upload Files</h1>
-            <p>Choose files to use in your AI creations.</p>
+    <h1>Upload Files</h1>
+    <p>Choose files to use in your AI creations.</p>
 
-            <input type="file" id="fileUpload" accept="image/*,video/*,.pduploadResult          <div id="uploadResult" class="workspace"></div>
-        </section>
+    <input type="file" id="fileUpload" accept="image/*,video/*,.pdf">
 
-        <section id="history" class="page">
-            <h1>Creation History</h1>
-            <p>Your previous AI creations will appear here.</p>
-
-            <div id="historyList" class="workspace"></div>
-        </section>
+    <div id="uploadResult" class="workspace"></div>
+</section>
 
         <section id="settings" class="page">
             <h1>Studio Settings</h1>
@@ -123,7 +119,7 @@
 
             <label for="themeSelect">Appearance</label>
             <select id="themeSelect">
-                <option value="dark">Dark</option>
+    preview     <option value="dark">Dark</option>
                 <option value="light">Light</option>
             </select>
         </section>
