@@ -46,6 +46,8 @@ import com.google.firebase.auth.FirebaseAuth
 
 class MainActivity : Activity() {
 
+private var imageToSave: android.graphics.Bitmap? = null
+
     companion object {
     	
     private const val SAMPLE_RATE = 16000
@@ -2471,6 +2473,21 @@ private fun generateImage(prompt: String, onComplete: () -> Unit) {
                             ImageView(this).apply {
                                 setImageBitmap(bitmap)
                                 adjustViewBounds = true
+                                setOnLongClickListener {
+                                    imageToSave = bitmap
+                                    startActivityForResult(
+                                        Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                                            addCategory(Intent.CATEGORY_OPENABLE)
+                                            type = "image/jpeg"
+                                            putExtra(
+                                                Intent.EXTRA_TITLE,
+                                                "mr-update-${System.currentTimeMillis()}.jpg"
+                                            )
+                                        },
+                                        7001
+                                    )
+                                    true
+                                }
                             },
                             LinearLayout.LayoutParams(
                                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -2478,7 +2495,7 @@ private fun generateImage(prompt: String, onComplete: () -> Unit) {
                             )
                         )
                         chatScrollView.post { chatScrollView.fullScroll(View.FOCUS_DOWN) }
-                        welcomeText.text = "Ready"
+                        welcomeText.text = "Press and hold the picture to save it"
                         onComplete()
                     }
                 }
@@ -3087,6 +3104,20 @@ override fun onActivityResult(
     data: Intent?
 ) {
     super.onActivityResult(requestCode, resultCode, data)
+
+    if (requestCode == 7001) {
+        val uri = data?.data ?: return
+        val bitmap = imageToSave ?: return
+        try {
+            contentResolver.openOutputStream(uri)?.use {
+                bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 95, it)
+            } ?: throw IllegalStateException()
+            showMessage("Picture saved.")
+        } catch (e: Exception) {
+            showMessage("Could not save the picture.")
+        }
+        return
+    }
 
     if (
         requestCode == ATTACHMENT_PICKER_REQUEST_CODE &&
