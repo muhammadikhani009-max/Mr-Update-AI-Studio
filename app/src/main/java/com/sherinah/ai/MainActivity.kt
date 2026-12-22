@@ -1570,7 +1570,7 @@ private fun startAudioCapture() {
             val silenceLimit = 700
             val minimumSpeechDuration = 350
             val maximumSpeechDuration = 12000
-            val volumeThreshold = 650.0
+            var noiseFloor = 300.0
 
             try {
                 while (voiceActive && audioRecord === recorder) {
@@ -1588,6 +1588,12 @@ private fun startAudioCapture() {
 
                     val frameDuration = bytesRead / 32
                     val volume = getAudioRms(buffer, bytesRead)
+
+                    // Follow the room noise: drop quickly, rise slowly
+                    noiseFloor =
+                        if (volume < noiseFloor) volume
+                        else noiseFloor + (volume - noiseFloor) * 0.005
+                    val volumeThreshold = maxOf(650.0, noiseFloor * 2.0)
 
                     if (volume >= volumeThreshold) {
                         speechStarted = true
@@ -2815,9 +2821,15 @@ private fun sendAttachmentToAI(uri: Uri) {
 
     welcomeText.text = "Uploading and reading $fileName. Please wait..."
 
+    addChatBubble("You", "📎 $fileName\n$instruction".trim(), true)
+    val spinner = ProgressBar(this)
+    chatMessagesLayout.addView(spinner)
+    chatScrollView.post { chatScrollView.fullScroll(View.FOCUS_DOWN) }
+
     user.getIdToken(false).addOnCompleteListener { tokenTask ->
 
         if (!tokenTask.isSuccessful) {
+            chatMessagesLayout.removeView(spinner)
             showMessage("Could not verify your login.")
             welcomeText.text = "Authentication problem."
             return@addOnCompleteListener
@@ -2826,6 +2838,7 @@ private fun sendAttachmentToAI(uri: Uri) {
         val idToken = tokenTask.result?.token
 
         if (idToken.isNullOrBlank()) {
+            chatMessagesLayout.removeView(spinner)
             showMessage("Your login token is unavailable.")
             welcomeText.text = "Authentication problem."
             return@addOnCompleteListener
@@ -2977,7 +2990,7 @@ private fun sendAttachmentToAI(uri: Uri) {
                 }
 
                 mainHandler.post {
-                    addChatBubble("You", "📎 $userMessage", true)
+                    chatMessagesLayout.removeView(spinner)
                     addChatBubble("Ms.Update", reply, false)
 
                     saveCurrentChat()
@@ -2986,6 +2999,7 @@ private fun sendAttachmentToAI(uri: Uri) {
 
             } catch (e: Exception) {
                 mainHandler.post {
+                    chatMessagesLayout.removeView(spinner)
                     welcomeText.text = "Attachment upload failed."
                     showMessage(
                         e.localizedMessage ?: "Could not upload the attachment."
