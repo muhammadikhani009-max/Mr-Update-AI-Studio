@@ -695,7 +695,6 @@ studioActionsScroll.visibility = View.VISIBLE
             "video" to "🎬 Video",
             "image-video" to "🎞️ Image to Video",
             "scripts" to "✍️ Scripts",
-            "upload" to "📤 Upload",
             "settings" to "⚙️ Settings"
         ).forEach { (page, symbol) ->
             val button = Button(this).apply {
@@ -703,7 +702,6 @@ studioActionsScroll.visibility = View.VISIBLE
                 isAllCaps = false
                 setOnClickListener {
                     when (page) {
-                        "upload" -> openAttachmentPicker()
                         "settings" -> showStudioSettings()
                         else -> {
                             mode = page
