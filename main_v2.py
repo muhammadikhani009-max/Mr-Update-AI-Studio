@@ -24,6 +24,7 @@ from fastapi import (
     UploadFile, File, Form
 )
 
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 from openai import OpenAI
 
@@ -666,6 +667,29 @@ async def transcribe_speech(
             "Speech audio received: size=%s bytes",
             len(audio_bytes)
         )
+
+        # English: Whisper on Groq. Luganda and Lusoga continue to Sunbird.
+        if language == "eng":
+            result = await run_in_threadpool(
+                groq_client.audio.transcriptions.create,
+                model="whisper-large-v3-turbo",
+                file=(filename, audio_bytes),
+                language="en"
+            )
+
+            transcription = result.text.strip()
+
+            if not transcription:
+                raise HTTPException(
+                    status_code=502,
+                    detail="No speech was heard. Please try again."
+                )
+
+            return {
+                "success": True,
+                "transcription": transcription,
+                "language": language
+            }
 
         headers = {
             "Authorization": f"Bearer {sunbird_api_key}",
