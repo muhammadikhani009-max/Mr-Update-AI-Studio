@@ -633,6 +633,17 @@ studioComposer.visibility = View.VISIBLE
             orientation = LinearLayout.HORIZONTAL
         }
 
+        // Blue line under the tab in use
+        fun underline(selected: Button) {
+            for (i in 0 until tabs.childCount) tabs.getChildAt(i).foreground = null
+            val line = android.graphics.drawable.LayerDrawable(
+                arrayOf(android.graphics.drawable.ColorDrawable(Color.BLUE))
+            )
+            line.setLayerGravity(0, Gravity.BOTTOM)
+            line.setLayerHeight(0, dp(3))
+            selected.foreground = line
+        }
+
         listOf(
             "chat" to "💬 Chat",
             "image" to "🖼️ Image",
@@ -647,6 +658,7 @@ studioComposer.visibility = View.VISIBLE
                     when (page) {
                         else -> {
                             mode = page
+                            underline(this@apply)
                             messageInput.hint = when (page) {
                                 "image" -> "Describe your image..."
                                 "video" -> "Describe your video..."
@@ -660,6 +672,7 @@ studioComposer.visibility = View.VISIBLE
                 }
             }
             tabs.addView(button)
+            if (page == mode) underline(button)
         }
 
         layout.addView(
