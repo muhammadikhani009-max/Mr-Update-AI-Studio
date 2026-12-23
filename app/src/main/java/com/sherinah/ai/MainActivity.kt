@@ -551,7 +551,8 @@ setContentView(layout)
         }
 
         val logoutButton = Button(this).apply {
-            text = "🚪"
+            text = "🚪 Logout"
+            isAllCaps = false
             contentDescription = "Log out"
             minWidth = 0
             minimumWidth = 0
@@ -559,7 +560,10 @@ setContentView(layout)
         header.addView(
             logoutButton,
             0,
-            LinearLayout.LayoutParams(dp(52), ViewGroup.LayoutParams.WRAP_CONTENT)
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
         )
 
         voiceButton.setOnClickListener {
@@ -689,6 +693,10 @@ studioComposer.visibility = View.VISIBLE
         )
         applyTheme()
 
+// Shrink the screen when the keyboard opens, so the buttons stay above it
+window.setSoftInputMode(
+    android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+)
 setContentView(layout)
 initializeTextToSpeech()
 
