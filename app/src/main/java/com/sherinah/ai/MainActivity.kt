@@ -550,22 +550,6 @@ setContentView(layout)
             }
         }
 
-        val logoutButton = Button(this).apply {
-            text = "🚪 Logout"
-            isAllCaps = false
-            contentDescription = "Log out"
-            minWidth = 0
-            minimumWidth = 0
-        }
-        header.addView(
-            logoutButton,
-            0,
-            LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-        )
-
         voiceButton.setOnClickListener {
             if (voiceActive) sendNow = true else startVoiceSession()
         }
@@ -593,13 +577,6 @@ setContentView(layout)
             }
         }
 
-        logoutButton.setOnClickListener {
-            stopVoiceSession()
-            auth.signOut()
-            showAuthScreen()
-        }
-
-        
         stopVoiceNoteButton = Button(this)
         voiceNotePreview = TextView(this)
         sendVoiceNoteButton = Button(this)
@@ -661,15 +638,13 @@ studioComposer.visibility = View.VISIBLE
             "image" to "🖼️ Image",
             "video" to "🎬 Video",
             "image-video" to "🎞️ Image to Video",
-            "scripts" to "✍️ Scripts",
-            "settings" to "⚙️ Settings"
+            "scripts" to "✍️ Scripts"
         ).forEach { (page, symbol) ->
             val button = Button(this).apply {
                 text = symbol
                 isAllCaps = false
                 setOnClickListener {
                     when (page) {
-                        "settings" -> showStudioSettings()
                         else -> {
                             mode = page
                             messageInput.hint = when (page) {
@@ -691,6 +666,24 @@ studioComposer.visibility = View.VISIBLE
             HorizontalScrollView(this).apply { addView(tabs) },
             layout.indexOfChild(welcomeText) + 1
         )
+        val menuButton = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(10), 0, 0, 0)
+            contentDescription = "Studio settings"
+            setOnClickListener { showStudioSettings() }
+        }
+        listOf(24, 24, 24).forEach { width ->
+            menuButton.addView(
+                View(this).apply { setBackgroundColor(Color.GRAY) },
+                LinearLayout.LayoutParams(dp(width), dp(2)).apply {
+                    topMargin = dp(3)
+                    bottomMargin = dp(3)
+                }
+            )
+        }
+        header.addView(menuButton, 0, LinearLayout.LayoutParams(dp(48), dp(48)))
+
         applyTheme()
 
 // Shrink the screen when the keyboard opens, so the buttons stay above it
