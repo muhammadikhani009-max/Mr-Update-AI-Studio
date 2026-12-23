@@ -58,7 +58,6 @@ private var imageToSave: android.graphics.Bitmap? = null
     private lateinit var auth: FirebaseAuth
 private lateinit var messageInput: EditText
 private lateinit var studioComposer: LinearLayout
-private lateinit var studioActionsScroll: LinearLayout
 
 private val executor = Executors.newSingleThreadExecutor()
 
@@ -462,63 +461,76 @@ setContentView(layout)
         
 
         studioComposer = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), dp(6), dp(8), dp(8))
+            background = roundedBackground(Color.rgb(245, 245, 245), dp(24).toFloat())
         }
 
         messageInput = EditText(this).apply {
             hint = "Type your message..."
-            textSize = 15f
+            textSize = 16f
             setTextColor(Color.BLACK)
             setHintTextColor(Color.GRAY)
             minLines = 1
-            maxLines = 3
-            setPadding(dp(10), dp(4), dp(10), dp(4))
-            background = roundedBackground(
-                Color.rgb(245, 245, 245),
-                dp(18).toFloat()
+            maxLines = 4
+            setPadding(dp(10), dp(8), dp(10), dp(8))
+            background = null
+        }
+
+        fun roundButton(symbol: String, color: Int = Color.rgb(230, 230, 230)) =
+            Button(this).apply {
+                text = symbol
+                textSize = 18f
+                setTextColor(Color.BLACK)
+                minWidth = 0
+                minimumWidth = 0
+                minHeight = 0
+                minimumHeight = 0
+                setPadding(0, 0, 0, 0)
+                background = roundedBackground(color, dp(22).toFloat())
+            }
+
+        val attachButton = roundButton("＋").apply {
+            setOnClickListener { openAttachmentPicker() }
+        }
+        voiceButton = roundButton("🎤")
+        stopVoiceButton = roundButton("⏹").apply { visibility = View.GONE }
+        recordVoiceNoteButton = roundButton("🎙")
+        val sendButton = roundButton("↑", Color.rgb(230, 140, 110))
+
+        val buttonRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        fun addRound(button: Button) {
+            buttonRow.addView(
+                button,
+                LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginStart = dp(8) }
             )
         }
-        val attachButton = Button(this).apply {
-    text = "＋ Attach"
-    isAllCaps = false
-    setOnClickListener {
-        openAttachmentPicker()
-    }
-}
-val sendButton = Button(this).apply {
-    text = "Send"
-    isAllCaps = false
-}
+        addRound(attachButton)
+        buttonRow.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+        addRound(stopVoiceButton)
+        addRound(voiceButton)
+        addRound(recordVoiceNoteButton)
+        addRound(sendButton)
 
-studioComposer.addView(
-    attachButton,
-    LinearLayout.LayoutParams(
-        ViewGroup.LayoutParams.WRAP_CONTENT,
-        ViewGroup.LayoutParams.WRAP_CONTENT
-    )
-)
+        studioComposer.addView(
+            messageInput,
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        )
+        studioComposer.addView(buttonRow)
 
-studioComposer.addView(
-    messageInput,
-    LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-)
-
-studioComposer.addView(
-    sendButton,
-    LinearLayout.LayoutParams(
-        ViewGroup.LayoutParams.WRAP_CONTENT,
-        ViewGroup.LayoutParams.WRAP_CONTENT
-    )
-)
-
-layout.addView(
-    studioComposer,
-    LinearLayout.LayoutParams(
-        ViewGroup.LayoutParams.MATCH_PARENT,
-        ViewGroup.LayoutParams.WRAP_CONTENT
-    )
-)
+        layout.addView(
+            studioComposer,
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        )
 
         sendButton.setOnClickListener {
             val message = messageInput.text.toString().trim()
@@ -538,64 +550,16 @@ layout.addView(
             }
         }
 
-         studioActionsScroll = LinearLayout(this).apply {
-    orientation = LinearLayout.VERTICAL
-    setPadding(dp(8), dp(4), dp(8), dp(4))
-}
-
-        val actions = LinearLayout(this).apply {
-    orientation = LinearLayout.HORIZONTAL
-    gravity = Gravity.CENTER_HORIZONTAL
-}
-
-        voiceButton = Button(this).apply {
-            text = "🎤"
-            isAllCaps = false
-        }
-
-        stopVoiceButton = Button(this).apply {
-            text = "⏹"
-            isAllCaps = false
-            visibility = View.GONE
-        }
-
-        recordVoiceNoteButton = Button(this).apply {
-            text = "🎙"
-            isAllCaps = false
-        }
-
         val logoutButton = Button(this).apply {
             text = "🚪"
-            isAllCaps = false
+            contentDescription = "Log out"
+            minWidth = 0
+            minimumWidth = 0
         }
-        
-
-
-listOf(
-    voiceButton,
-    stopVoiceButton,
-    recordVoiceNoteButton,
-    logoutButton
-).forEach { button ->
-    actions.addView(
-        button,
-        LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-    )
-}
-
-        studioActionsScroll.addView(
-            actions,
-            LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-        )
-        layout.addView(
-    studioActionsScroll,
-            LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
+        header.addView(
+            logoutButton,
+            0,
+            LinearLayout.LayoutParams(dp(52), ViewGroup.LayoutParams.WRAP_CONTENT)
         )
 
         voiceButton.setOnClickListener {
@@ -641,7 +605,6 @@ listOf(
 welcomeText.visibility = View.VISIBLE
 chatScrollView.visibility = View.VISIBLE
 studioComposer.visibility = View.VISIBLE
-studioActionsScroll.visibility = View.VISIBLE
 
 // Feature buttons below the welcome text
                 fun applyTheme() {
