@@ -8,3 +8,4 @@ psycopg[binary]
 python-multipart
 pypdf
 python-docx
+imageio-ffmpeg
