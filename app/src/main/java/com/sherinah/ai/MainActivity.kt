@@ -648,6 +648,7 @@ studioComposer.visibility = View.VISIBLE
             "chat" to "💬 Chat",
             "image" to "🖼️ Image",
             "video" to "🎬 Video",
+            "music-video" to "🎵 Music video",
             "image-video" to "🎞️ Image to Video",
             "scripts" to "✍️ Scripts"
         ).forEach { (page, symbol) ->
@@ -656,6 +657,9 @@ studioComposer.visibility = View.VISIBLE
                 isAllCaps = false
                 setOnClickListener {
                     when (page) {
+                        "music-video" -> startActivity(
+                            Intent(this@MainActivity, VideoActivity::class.java)
+                        )
                         else -> {
                             mode = page
                             underline(this@apply)
