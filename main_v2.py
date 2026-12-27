@@ -30,6 +30,8 @@ from openai import OpenAI
 
 from pypdf import PdfReader
 from docx import Document
+from fastapi.responses import Response
+from video import make_video
 
 from sqlalchemy import (
     create_engine, Column, String, Boolean,
@@ -608,6 +610,45 @@ def create_image(
     except Exception:
         logging.exception("Image generation failed")
         raise HTTPException(502, "Could not create the image. Try again.")
+
+
+video_usage = {}
+
+
+@app.post("/video/make")
+def create_video(
+    picture: UploadFile = File(...),
+    sound: UploadFile = File(...),
+    customer: Customer = Depends(current_customer)
+):
+    check_active_subscription(customer)
+
+    if picture.content_type not in ("image/jpeg", "image/png"):
+        raise HTTPException(400, "Choose a JPG or PNG picture.")
+
+    picture_data = picture.file.read(5 * 1024 * 1024 + 1)
+    sound_data = sound.file.read(8 * 1024 * 1024 + 1)
+    if len(picture_data) > 5 * 1024 * 1024 or len(sound_data) > 8 * 1024 * 1024:
+        raise HTTPException(413, "Picture limit is 5 MB and sound limit is 8 MB.")
+
+    # Simple daily limit per user (resets if the server restarts)
+    today = utc_now().date()
+    day, used = video_usage.get(customer.uid, (today, 0))
+    if day != today:
+        used = 0
+    if used >= int(os.getenv("VIDEO_DAILY_LIMIT", "5")):
+        raise HTTPException(429, "Daily video limit reached.")
+
+    try:
+        video = make_video(picture_data, sound_data)
+    except RuntimeError:
+        raise HTTPException(503, "The video maker is busy. Try again shortly.")
+    except Exception:
+        logging.exception("Video creation failed")
+        raise HTTPException(502, "Could not create the video. Try another file.")
+
+    video_usage[customer.uid] = (today, used + 1)
+    return Response(content=video, media_type="video/mp4")
 
 
 @app.post("/speech/transcribe")
