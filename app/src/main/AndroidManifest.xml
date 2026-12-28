@@ -33,6 +33,10 @@
     <activity
             android:name="com.sherinah.ai.CoinsActivity"
             android:exported="false" />
+    <activity
+            android:name="com.sherinah.ai.AiVideoActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
     </application>
 
 </manifest>
