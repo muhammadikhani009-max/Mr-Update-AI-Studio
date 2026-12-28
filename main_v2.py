@@ -32,6 +32,7 @@ from pypdf import PdfReader
 from docx import Document
 from fastapi.responses import Response
 from video import make_video
+from coins import setup_coins, enabled as coins_enabled
 
 from sqlalchemy import (
     create_engine, Column, String, Boolean,
@@ -405,7 +406,8 @@ SYSTEM_PROMPT = (
 # --------------------------------------------------
 
 def check_active_subscription(customer):
-    if has_permanent_owner_access(customer):
+    # With coins on, each feature takes coins instead of needing a subscription
+    if coins_enabled() or has_permanent_owner_access(customer):
         return
 
     expiry = customer.subscription_expires_at
@@ -430,6 +432,12 @@ def check_active_subscription(customer):
                 "Please renew your subscription."
             )
         )
+
+
+charge = setup_coins(
+    app, Base, engine, SessionLocal, Customer,
+    current_customer, has_permanent_owner_access
+)
 
 
 # --------------------------------------------------
@@ -497,7 +505,7 @@ def home():
 # NORMAL TEXT CHAT
 # --------------------------------------------------
 
-@app.post("/chat")
+@app.post("/chat", dependencies=[charge("chat")])
 def chat(
     request: ChatRequest,
     customer: Customer = Depends(current_customer)
@@ -576,7 +584,7 @@ class ImageRequest(BaseModel):
     prompt: str = Field(min_length=1, max_length=2000)
 
 
-@app.post("/image")
+@app.post("/image", dependencies=[charge("image")])
 def create_image(
     request: ImageRequest,
     customer: Customer = Depends(current_customer)
@@ -615,7 +623,7 @@ def create_image(
 video_usage = {}
 
 
-@app.post("/video/make")
+@app.post("/video/make", dependencies=[charge("music_video")])
 def create_video(
     picture: UploadFile = File(...),
     sound: UploadFile = File(...),
@@ -651,7 +659,7 @@ def create_video(
     return Response(content=video, media_type="video/mp4")
 
 
-@app.post("/speech/transcribe")
+@app.post("/speech/transcribe", dependencies=[charge("speech")])
 async def transcribe_speech(
     file: UploadFile = File(...),
     language: str = Form(...),
@@ -831,7 +839,7 @@ IMAGE_TYPES = {
 }
 
 
-@app.post("/chat/attachment")
+@app.post("/chat/attachment", dependencies=[charge("attachment")])
 async def chat_with_attachment(
     message: str = Form(default=""),
     history: str = Form(default="[]"),
