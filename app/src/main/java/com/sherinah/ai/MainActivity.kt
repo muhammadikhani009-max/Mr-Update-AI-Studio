@@ -660,6 +660,10 @@ studioComposer.visibility = View.VISIBLE
                         "music-video" -> startActivity(
                             Intent(this@MainActivity, VideoActivity::class.java)
                         )
+                        "video", "image-video" -> startActivity(
+                            Intent(this@MainActivity, AiVideoActivity::class.java)
+                                .putExtra("withPicture", page == "image-video")
+                        )
                         else -> {
                             mode = page
                             underline(this@apply)
