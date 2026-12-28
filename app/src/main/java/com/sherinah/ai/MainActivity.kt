@@ -1394,7 +1394,8 @@ private fun showSettingsMenu() {
         "Clear Current Chat",
         "Subscription & Plans",
         "Change Voice Language",
-        "Logout"
+        "Logout",
+        "My Coins"
     )
 
     AlertDialog.Builder(this)
@@ -1405,6 +1406,9 @@ private fun showSettingsMenu() {
                 1 -> showChatHistory()
                 2 -> clearCurrentChat()
                 3 -> showSubscriptionMenu()
+                6 -> startActivity(
+                    Intent(this@MainActivity, CoinsActivity::class.java)
+                )
                 4 -> {
                     voiceLanguagePreferences.edit()
                         .remove("language")
@@ -2516,7 +2520,7 @@ val json = JSONObject().put(
                 } ?: ""
 
                 // Handle accounts without an active subscription.
-                if (responseCode == 403) {
+                if (responseCode == 403 || responseCode == 402) {
                     val detail = try {
                         JSONObject(responseText).optString(
                             "detail",
@@ -2534,7 +2538,8 @@ val json = JSONObject().put(
 
                     runOnUiThread {
                         addChatBubble("Ms.Update", errorReply, false)
-                        welcomeText.text = "Subscription required."
+                        welcomeText.text =
+                            if (responseCode == 402) "Not enough coins." else "Subscription required."
                         onComplete(errorReply)
                     }
 
