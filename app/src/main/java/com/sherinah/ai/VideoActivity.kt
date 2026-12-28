@@ -2,9 +2,15 @@ package com.sherinah.ai
 
 import android.app.Activity
 import android.content.Intent
+import android.graphics.BitmapFactory
+import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Button
+import android.widget.ImageView
+import android.widget.MediaController
+import android.widget.ScrollView
+import android.widget.VideoView
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.google.firebase.auth.FirebaseAuth
@@ -26,6 +32,10 @@ class VideoActivity : Activity() {
     private lateinit var status: TextView
     private lateinit var makeButton: Button
     private lateinit var saveButton: Button
+    private lateinit var preview: ImageView
+    private lateinit var listenButton: Button
+    private lateinit var videoView: VideoView
+    private var player: MediaPlayer? = null
 
     private val videoFile by lazy { File(cacheDir, "music-video.mp4") }
 
@@ -48,12 +58,20 @@ class VideoActivity : Activity() {
         }
         layout.addView(status)
         button("Choose picture") { pick("image/*", PICTURE) }
+        preview = ImageView(this).apply { adjustViewBounds = true }
+        layout.addView(preview, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, pad * 10))
+        preview.visibility = android.view.View.GONE
         button("Choose sound") { pick("audio/*", SOUND) }
+        listenButton = button("Play sound") { toggleSound() }
+        listenButton.isEnabled = false
         makeButton = button("Make video") { makeVideo() }
         saveButton = button("Save video") { save() }
         saveButton.isEnabled = false
+        videoView = VideoView(this)
+        layout.addView(videoView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, pad * 18))
+        videoView.visibility = android.view.View.GONE
         button("Back") { finish() }
-        setContentView(layout)
+        setContentView(ScrollView(this).apply { addView(layout) })
     }
 
     private fun pick(type: String, code: Int) {
@@ -79,10 +97,13 @@ class VideoActivity : Activity() {
             PICTURE -> {
                 picture = uri
                 status.text = "Picture chosen."
+                showPicture(uri)
             }
             SOUND -> {
                 sound = uri
-                status.text = "Sound chosen."
+                status.text = "Sound chosen. Tap Play sound to test it."
+                stopSound()
+                listenButton.isEnabled = true
             }
             SAVE -> try {
                 contentResolver.openOutputStream(uri)!!.use { out ->
@@ -93,6 +114,64 @@ class VideoActivity : Activity() {
                 status.text = "Could not save the video."
             }
         }
+    }
+
+    private fun showPicture(uri: Uri) {
+        try {
+            val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            contentResolver.openInputStream(uri)!!.use { BitmapFactory.decodeStream(it, null, size) }
+            var sample = 1
+            while (maxOf(size.outWidth, size.outHeight) / sample > 1000) sample *= 2
+            val small = BitmapFactory.Options().apply { inSampleSize = sample }
+            val bitmap = contentResolver.openInputStream(uri)!!.use {
+                BitmapFactory.decodeStream(it, null, small)
+            }
+            preview.setImageBitmap(bitmap)
+            preview.visibility = android.view.View.VISIBLE
+        } catch (e: Exception) {
+            status.text = "Could not show that picture."
+        }
+    }
+
+    private fun toggleSound() {
+        if (player != null) {
+            stopSound()
+            return
+        }
+        val uri = sound ?: return
+        videoView.pause()
+        player = MediaPlayer.create(this, uri)
+        if (player == null) {
+            status.text = "Could not play that sound."
+            return
+        }
+        player?.setOnCompletionListener { stopSound() }
+        player?.start()
+        listenButton.text = "Stop sound"
+    }
+
+    private fun stopSound() {
+        player?.release()
+        player = null
+        listenButton.text = "Play sound"
+    }
+
+    private fun showVideo() {
+        videoView.visibility = android.view.View.VISIBLE
+        val controls = MediaController(this)
+        controls.setAnchorView(videoView)
+        videoView.setMediaController(controls)
+        videoView.setVideoPath(videoFile.absolutePath)
+        videoView.setOnPreparedListener {
+            stopSound()
+            videoView.start()
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        stopSound()
+        videoView.pause()
     }
 
     private fun makeVideo() {
@@ -107,6 +186,9 @@ class VideoActivity : Activity() {
             status.text = "Please sign in first."
             return
         }
+        stopSound()
+        videoView.stopPlayback()
+        videoView.visibility = android.view.View.GONE
         makeButton.isEnabled = false
         saveButton.isEnabled = false
         status.text = "Making your video. This can take a few minutes..."
@@ -123,7 +205,7 @@ class VideoActivity : Activity() {
 
     private fun upload(token: String, pic: Uri, snd: Uri) {
         var connection: HttpURLConnection? = null
-        var message = "Video ready. Tap Save video."
+        var message = "Video ready. Watch it below, then tap Save video."
         var ready = false
         try {
             val boundary = "video${System.currentTimeMillis()}"
@@ -172,6 +254,7 @@ class VideoActivity : Activity() {
             status.text = message
             makeButton.isEnabled = true
             saveButton.isEnabled = ready
+            if (ready) showVideo()
         }
     }
 }
