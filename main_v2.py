@@ -32,6 +32,7 @@ from pypdf import PdfReader
 from docx import Document
 from fastapi.responses import Response
 from video import make_video
+from aivideo import setup_ai_video
 from coins import setup_coins, enabled as coins_enabled
 
 from sqlalchemy import (
@@ -438,6 +439,7 @@ charge = setup_coins(
     app, Base, engine, SessionLocal, Customer,
     current_customer, has_permanent_owner_access
 )
+setup_ai_video(app, charge, current_customer, has_permanent_owner_access)
 
 
 # --------------------------------------------------
