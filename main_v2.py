@@ -440,6 +440,8 @@ charge = setup_coins(
     current_customer, has_permanent_owner_access
 )
 setup_ai_video(app, charge, current_customer, has_permanent_owner_access)
+from momo import setup_momo
+setup_momo(app, Base, engine, SessionLocal, current_customer, has_permanent_owner_access)
 
 
 # --------------------------------------------------
